@@ -3,10 +3,17 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { env } from './config/env.js';
 import apiRoutes from './routes/index.js';
 import { notFoundHandler } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const distPath = path.resolve(__dirname, '../../dist');
 
 const app = express();
 
@@ -18,7 +25,7 @@ app.use(
   })
 );
 
-// 2. CORS Configuration (Restricted to configured frontend origin)
+// 2. CORS Configuration (Restricted to configured frontend origin + staging/preview domains)
 const allowedOrigins = [
   env.CORS_ORIGIN,
   'http://localhost:5500',
@@ -30,7 +37,14 @@ app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        origin.endsWith('.trycloudflare.com') ||
+        origin.endsWith('.vercel.app') ||
+        origin.endsWith('.onrender.com') ||
+        origin.endsWith('.loca.lt')
+      ) {
         return callback(null, true);
       }
       return callback(new Error(`CORS blocked request from origin: ${origin}`));
@@ -62,24 +76,35 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 // 5. Mount API Routes
 app.use('/api', apiRoutes);
 
-// Root greeting / meta
-app.get('/', (req, res) => {
-  res.json({
-    name: 'Slidescoiety Sim Racing Store Backend API',
-    version: '1.0.0',
-    documentation: '/api/health',
-    endpoints: {
-      health: '/api/health',
-      products: '/api/v1/products',
-      categories: '/api/v1/categories'
+// 6. Serve static production frontend if built, otherwise API root greeting
+if (fs.existsSync(distPath) && fs.existsSync(path.join(distPath, 'index.html'))) {
+  app.use(express.static(distPath));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) {
+      return next();
     }
+    res.sendFile(path.join(distPath, 'index.html'));
   });
-});
+} else {
+  // Root greeting / meta when running in standalone API mode
+  app.get('/', (req, res) => {
+    res.json({
+      name: 'Slidescoiety Sim Racing Store Backend API',
+      version: '1.0.0',
+      documentation: '/api/health',
+      endpoints: {
+        health: '/api/health',
+        products: '/api/v1/products',
+        categories: '/api/v1/categories'
+      }
+    });
+  });
+}
 
-// 6. Handle 404 for undefined routes
+// 7. Handle 404 for undefined routes
 app.use(notFoundHandler);
 
-// 7. Centralized Global Error Handler
+// 8. Centralized Global Error Handler
 app.use(errorHandler);
 
 export default app;
