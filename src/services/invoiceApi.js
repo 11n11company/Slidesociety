@@ -4,7 +4,9 @@
  * and email resend requests. Authenticates via HTTP-only session cookies.
  */
 
-const API_BASE = '/api/v1/invoices';
+import { API_BASE_URL } from './apiConfig';
+
+const API_BASE = `${API_BASE_URL}/api/v1/invoices`;
 
 async function handleResponse(res) {
   const data = await res.json().catch(() => ({}));

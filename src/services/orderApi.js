@@ -4,7 +4,9 @@
  * Authenticates via HTTP-only session cookies (credentials: 'include').
  */
 
-const API_BASE = '/api/v1/orders';
+import { API_BASE_URL } from './apiConfig';
+
+const API_BASE = `${API_BASE_URL}/api/v1/orders`;
 
 async function handleResponse(res) {
   const data = await res.json().catch(() => ({}));

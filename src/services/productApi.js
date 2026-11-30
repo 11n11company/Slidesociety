@@ -5,8 +5,9 @@ import {
   updateSingleLiveProduct,
   byId
 } from '../data/products';
+import { API_BASE_URL } from './apiConfig';
 
-const API_BASE = '/api/v1';
+const API_BASE = `${API_BASE_URL}/api/v1`;
 
 /**
  * Normalizes backend Product schema and frontend catalog format into a unified product model.

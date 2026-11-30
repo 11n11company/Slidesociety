@@ -1,5 +1,6 @@
 import { prisma, checkDatabaseConnection } from '../config/db.js';
 import { FALLBACK_PRODUCTS } from '../services/product.service.js';
+import { hashPassword } from './security.js';
 import { logger } from './logger.js';
 
 async function seed() {
@@ -43,6 +44,24 @@ async function seed() {
       logger.info(`Upserted product: [${p.id}] ${p.name}`);
     }
     logger.info(`Successfully seeded ${FALLBACK_PRODUCTS.length} products into PostgreSQL.`);
+
+    // Seed Default Admin User for Production/Staging Access
+    const adminEmail = process.env.ADMIN_DEFAULT_EMAIL || 'admin@slidescoiety.com';
+    const adminPassword = process.env.ADMIN_DEFAULT_PASSWORD || 'Admin@123456';
+    const passwordHash = await hashPassword(adminPassword);
+
+    await prisma.user.upsert({
+      where: { email: adminEmail },
+      update: { role: 'ADMIN' },
+      create: {
+        email: adminEmail,
+        fullName: 'Slidescoiety Admin',
+        passwordHash,
+        role: 'ADMIN',
+        isVerified: true
+      }
+    });
+    logger.info(`Successfully seeded default administrator account: [${adminEmail}]`);
   } catch (err) {
     logger.error('Error during database seed:', err);
     process.exit(1);

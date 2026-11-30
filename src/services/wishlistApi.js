@@ -3,7 +3,9 @@
  * Communicates with backend using HTTP-only session cookies (credentials: 'include')
  */
 
-const API_BASE = '/api/v1';
+import { API_BASE_URL } from './apiConfig';
+
+const API_BASE = `${API_BASE_URL}/api/v1`;
 
 async function handleResponse(res) {
   const data = await res.json().catch(() => ({}));

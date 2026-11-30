@@ -4,7 +4,9 @@
  * and dynamic Razorpay Checkout SDK injection.
  */
 
-const API_BASE = '/api/v1/payments';
+import { API_BASE_URL } from './apiConfig';
+
+const API_BASE = `${API_BASE_URL}/api/v1/payments`;
 
 async function handleResponse(res) {
   const data = await res.json().catch(() => ({}));

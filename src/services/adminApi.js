@@ -5,8 +5,9 @@
  */
 
 import { invoiceApi } from './invoiceApi';
+import { API_BASE_URL } from './apiConfig';
 
-const ADMIN_BASE = '/api/v1/admin';
+const ADMIN_BASE = `${API_BASE_URL}/api/v1/admin`;
 
 async function handleResponse(res) {
   const data = await res.json().catch(() => ({}));
