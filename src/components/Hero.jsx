@@ -29,8 +29,8 @@ export default function Hero({ onBuildClick, onWatchSetupClick, onShowToast }) {
       <div className="absolute inset-0 z-0 overflow-hidden w-full h-full">
         <picture className="w-full h-full block">
           {/* Mobile-tailored full cockpit rig backdrop (<640px) */}
-          <source srcSet="/hero-backdrop-mobile.webp?v=1" media="(max-width: 639px)" type="image/webp" />
-          <source srcSet="/hero-backdrop-mobile.jpg?v=1" media="(max-width: 639px)" type="image/jpeg" />
+          <source srcSet="/hero-backdrop-mobile.webp?v=2" media="(max-width: 639px)" type="image/webp" />
+          <source srcSet="/hero-backdrop-mobile.jpg?v=2" media="(max-width: 639px)" type="image/jpeg" />
           {/* Desktop Ultra-HD widescreen source */}
           <source srcSet="/hero-backdrop-ultra-hd.webp?v=6" type="image/webp" />
           <img
