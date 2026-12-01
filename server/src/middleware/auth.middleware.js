@@ -1,6 +1,13 @@
 import { verifySessionToken } from '../utils/security.js';
 import { prisma } from '../config/db.js';
 import { logger } from '../utils/logger.js';
+import { env } from '../config/env.js';
+
+const CLEAR_COOKIE_OPTIONS = {
+  httpOnly: true,
+  secure: env.NODE_ENV === 'production',
+  sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax'
+};
 
 /**
  * Authenticates requests via HTTP-only cookie or Authorization Bearer header
@@ -31,7 +38,7 @@ export async function authenticateCustomer(req, res, next) {
     const decoded = verifySessionToken(token);
     if (!decoded || !decoded.id) {
       // Clear invalid cookie if present
-      res.clearCookie('slidescoiety_session');
+      res.clearCookie('slidescoiety_session', CLEAR_COOKIE_OPTIONS);
       return res.status(401).json({
         success: false,
         error: {
@@ -57,7 +64,7 @@ export async function authenticateCustomer(req, res, next) {
     });
 
     if (!user) {
-      res.clearCookie('slidescoiety_session');
+      res.clearCookie('slidescoiety_session', CLEAR_COOKIE_OPTIONS);
       return res.status(401).json({
         success: false,
         error: {

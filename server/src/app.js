@@ -17,6 +17,9 @@ const distPath = path.resolve(__dirname, '../../dist');
 
 const app = express();
 
+// Trust Railway / reverse proxy headers so HTTPS & secure cookies work properly
+app.set('trust proxy', 1);
+
 // 1. Security Headers via Helmet
 app.use(
   helmet({
@@ -26,8 +29,13 @@ app.use(
 );
 
 // 2. CORS Configuration (Restricted to configured frontend origin + staging/preview domains)
+const envOrigins = (env.CORS_ORIGIN || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
 const allowedOrigins = [
-  env.CORS_ORIGIN,
+  ...envOrigins,
   'http://localhost:5500',
   'http://127.0.0.1:5500',
   'http://localhost:5173'
@@ -42,6 +50,7 @@ app.use(
         allowedOrigins.includes(origin) ||
         origin.endsWith('.trycloudflare.com') ||
         origin.endsWith('.vercel.app') ||
+        origin.endsWith('.up.railway.app') ||
         origin.endsWith('.onrender.com') ||
         origin.endsWith('.loca.lt')
       ) {

@@ -1,7 +1,22 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { prisma, checkDatabaseConnection } from '../config/db.js';
 import { FALLBACK_PRODUCTS } from '../services/product.service.js';
 import { hashPassword } from './security.js';
 import { logger } from './logger.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+function loadSeedProducts() {
+  const seedFile = path.resolve(__dirname, '../../prisma/seed_products.json');
+  if (fs.existsSync(seedFile)) {
+    const raw = fs.readFileSync(seedFile, 'utf8');
+    return JSON.parse(raw);
+  }
+  return FALLBACK_PRODUCTS;
+}
 
 async function seed() {
   logger.info('Starting PostgreSQL database seed...');
@@ -11,8 +26,10 @@ async function seed() {
     process.exit(1);
   }
 
+  const productsToSeed = loadSeedProducts();
+
   try {
-    for (const p of FALLBACK_PRODUCTS) {
+    for (const p of productsToSeed) {
       await prisma.product.upsert({
         where: { id: p.id },
         update: {
@@ -41,9 +58,8 @@ async function seed() {
           imageUrl: p.imageUrl
         }
       });
-      logger.info(`Upserted product: [${p.id}] ${p.name}`);
     }
-    logger.info(`Successfully seeded ${FALLBACK_PRODUCTS.length} products into PostgreSQL.`);
+    logger.info(`Successfully seeded ${productsToSeed.length} products into PostgreSQL.`);
 
     // Seed Default Admin User for Production/Staging Access
     const adminEmail = process.env.ADMIN_DEFAULT_EMAIL || 'admin@slidescoiety.com';

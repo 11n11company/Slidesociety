@@ -9,12 +9,13 @@ import {
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 
-// Secure cookie configuration
+// Secure cookie configuration (sameSite: 'none' + secure in production for Vercel <-> Railway cross-origin auth)
 const SESSION_COOKIE_NAME = 'slidescoiety_session';
+const isProd = env.NODE_ENV === 'production';
 const COOKIE_OPTIONS = {
   httpOnly: true,
-  secure: env.NODE_ENV === 'production',
-  sameSite: 'lax',
+  secure: isProd,
+  sameSite: isProd ? 'none' : 'lax',
   maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
 };
 
@@ -92,8 +93,8 @@ export async function login(req, res, next) {
 export async function logout(req, res) {
   res.clearCookie(SESSION_COOKIE_NAME, {
     httpOnly: true,
-    secure: env.NODE_ENV === 'production',
-    sameSite: 'lax'
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax'
   });
 
   return res.status(200).json({

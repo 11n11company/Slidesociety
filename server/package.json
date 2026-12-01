@@ -13,7 +13,8 @@
     "prisma:validate": "prisma validate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:push": "prisma db push",
-    "seed": "node src/utils/seed.js"
+    "seed": "node src/utils/seed.js",
+    "deploy:db": "prisma db push && node src/utils/seed.js"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",

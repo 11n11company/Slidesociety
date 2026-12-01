@@ -25,6 +25,7 @@ import {
   Check
 } from 'lucide-react';
 import { adminApi } from '../services/adminApi';
+import { API_BASE_URL } from '../services/apiConfig';
 import { fmt } from '../data/products';
 
 const ALLOWED_STATUS_TRANSITIONS = {
@@ -392,7 +393,8 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
     const phone = selectedOrder.shippingAddress?.phone || selectedOrder.user?.phone || '';
     const cleanPhone = phone.replace(/[^0-9]/g, '');
     const targetPhone = cleanPhone.startsWith('91') ? cleanPhone : `91${cleanPhone}`;
-    const invoiceUrl = `${window.location.origin}/api/v1/invoices/${selectedOrder.invoice.id}/download`;
+    const baseUrl = API_BASE_URL || window.location.origin;
+    const invoiceUrl = `${baseUrl}/api/v1/invoices/${selectedOrder.invoice.id}/download`;
 
     const message = [
       `🏎️ *SLIDESCOIETY SIM RACING — OFFICIAL TAX INVOICE*`,
