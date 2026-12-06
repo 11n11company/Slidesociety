@@ -276,14 +276,12 @@ export async function createCustomerOrder(userId, input) {
     });
   }
 
-  // 5. Configurable Shipping & Tax Rules
+  // 5. Configurable Shipping Rules (No GST/tax added — product prices are final)
   // Free shipping for orders >= ₹50,000, otherwise ₹1,500 standard sim-racing freight
   const shippingAmount = subtotal >= 50000 ? 0.00 : 1500.00;
-  
-  // Tax breakdown: 18% GST (Standard in India for gaming hardware / electronic peripherals)
-  const taxAmount = Math.round(subtotal * 0.18 * 100) / 100;
+  const taxAmount = 0.00;
   const discountAmount = 0.00;
-  const totalAmount = subtotal + shippingAmount + taxAmount - discountAmount;
+  const totalAmount = subtotal + shippingAmount - discountAmount;
 
   // 6. Prisma Database Transaction (Stock reservation + Order creation + cart clearance)
   // If anything fails, transaction rolls back automatically and cart is 100% preserved!
@@ -793,7 +791,7 @@ export async function updateOrderStatusByAdmin(orderId, { newStatus, notes, admi
 
 /**
  * Admin: Update order items, shipping fare, and optional discount
- * Recalculates subtotal, 18% GST tax, and total amount.
+ * Recalculates subtotal and total amount (no GST added).
  * If an invoice exists, automatically regenerates it so the PDF bill matches.
  */
 export async function updateOrderFareAndItems(orderId, { items, shippingAmount, discountAmount, notes, adminUserId }) {
@@ -848,9 +846,25 @@ export async function updateOrderFareAndItems(orderId, { items, shippingAmount, 
     }
 
     const prod = productMap.get(it.productId);
-    const unitPrice = (it.unitPrice !== undefined && it.unitPrice !== null && !isNaN(Number(it.unitPrice)) && Number(it.unitPrice) >= 0)
-      ? Number(it.unitPrice)
-      : (prod ? Number(prod.priceInr) : Number(it.price || 0));
+    let unitPrice;
+    if (it.unitPrice !== undefined && it.unitPrice !== null && it.unitPrice !== '') {
+      const parsedPrice = Number(it.unitPrice);
+      if (isNaN(parsedPrice) || parsedPrice < 0) {
+        const error = new Error(`Invalid unit price '${it.unitPrice}' for product [${it.productId}]. Must be a non-negative number.`);
+        error.statusCode = 400;
+        error.code = 'INVALID_MONETARY_INPUT';
+        throw error;
+      }
+      unitPrice = parsedPrice;
+    } else {
+      unitPrice = prod ? Number(prod.priceInr) : Number(it.price || 0);
+      if (isNaN(unitPrice) || unitPrice < 0) {
+        const error = new Error(`Invalid unit price for product [${it.productId}].`);
+        error.statusCode = 400;
+        error.code = 'INVALID_MONETARY_INPUT';
+        throw error;
+      }
+    }
 
     const productName = it.productName || prod?.name || 'Custom Hardware Component';
     const productCategory = it.productCategory || prod?.category || 'Hardware';
@@ -872,15 +886,31 @@ export async function updateOrderFareAndItems(orderId, { items, shippingAmount, 
     });
   }
 
-  const parsedShipping = (shippingAmount !== undefined && shippingAmount !== null && !isNaN(Number(shippingAmount)) && Number(shippingAmount) >= 0)
-    ? Number(shippingAmount)
-    : Number(order.shippingAmount);
+  let parsedShipping = Number(order.shippingAmount);
+  if (shippingAmount !== undefined && shippingAmount !== null && shippingAmount !== '') {
+    const numShipping = Number(shippingAmount);
+    if (isNaN(numShipping) || numShipping < 0) {
+      const error = new Error(`Invalid shipping amount '${shippingAmount}'. Must be a non-negative number.`);
+      error.statusCode = 400;
+      error.code = 'INVALID_MONETARY_INPUT';
+      throw error;
+    }
+    parsedShipping = numShipping;
+  }
 
-  const parsedDiscount = (discountAmount !== undefined && discountAmount !== null && !isNaN(Number(discountAmount)) && Number(discountAmount) >= 0)
-    ? Number(discountAmount)
-    : Number(order.discountAmount);
+  let parsedDiscount = Number(order.discountAmount);
+  if (discountAmount !== undefined && discountAmount !== null && discountAmount !== '') {
+    const numDiscount = Number(discountAmount);
+    if (isNaN(numDiscount) || numDiscount < 0) {
+      const error = new Error(`Invalid discount amount '${discountAmount}'. Must be a non-negative number.`);
+      error.statusCode = 400;
+      error.code = 'INVALID_MONETARY_INPUT';
+      throw error;
+    }
+    parsedDiscount = numDiscount;
+  }
 
-  const taxAmount = Math.round(subtotal * 0.18);
+  const taxAmount = 0.00;
   const totalAmount = Math.max(0, subtotal + parsedShipping - parsedDiscount);
 
   await prisma.$transaction(async (tx) => {

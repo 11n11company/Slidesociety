@@ -56,18 +56,33 @@ export const env = {
  * Halts startup in production if secrets are missing or insecure.
  */
 export function validateEnv() {
-  const isProd = env.NODE_ENV === 'production';
+  const isProd = (process.env.NODE_ENV || env.NODE_ENV) === 'production';
 
   if (isProd) {
     const missing = [];
+    const jwtSecret = process.env.JWT_SECRET;
+    const cookieSecret = process.env.COOKIE_SECRET;
+
+    if (
+      !jwtSecret ||
+      jwtSecret.includes('dev_') ||
+      jwtSecret.includes('replace_with_') ||
+      jwtSecret.length < 32
+    ) {
+      missing.push('JWT_SECRET (required in production; must be at least 32 characters and not a dev/placeholder value)');
+    }
+
+    if (
+      !cookieSecret ||
+      cookieSecret.includes('dev_') ||
+      cookieSecret.includes('replace_with_') ||
+      cookieSecret.length < 32
+    ) {
+      missing.push('COOKIE_SECRET (required in production; must be at least 32 characters and not a dev/placeholder value)');
+    }
+
     if (!process.env.DATABASE_URL) {
       missing.push('DATABASE_URL');
-    }
-    if (!process.env.JWT_SECRET) {
-      console.warn('[SECURITY NOTICE] JWT_SECRET not provided; using generated session key for demo/staging.');
-    }
-    if (!process.env.COOKIE_SECRET) {
-      console.warn('[SECURITY NOTICE] COOKIE_SECRET not provided; using default signing key.');
     }
 
     // Only strictly require Razorpay credentials if live payments are explicitly enforced

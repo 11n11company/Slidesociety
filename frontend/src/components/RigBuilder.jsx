@@ -174,7 +174,6 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
       itemsText || '  (No components selected)',
       `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
       `💰 *ESTIMATED TOTAL: ${fmt(total)}*`,
-      `• GST (18% included)`,
       `• Express Freight: Included for builds over ₹50,000`,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
       `💬 *Inquiry Message:*`,

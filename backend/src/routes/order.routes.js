@@ -6,12 +6,12 @@ import {
   cancelOrder,
   getOrderTracking
 } from '../controllers/order.controller.js';
-import { authenticateCustomer, optionalAuthenticateCustomer } from '../middleware/auth.middleware.js';
+import { authenticateCustomer } from '../middleware/auth.middleware.js';
 
 const router = Router();
 
-// Guest-friendly order creation (supports both registered customers and guest checkout)
-router.post('/', optionalAuthenticateCustomer, createOrder);
+// Customer order creation requires an authenticated session
+router.post('/', authenticateCustomer, createOrder);
 
 // Account-specific order management requires authenticated driver session
 router.get('/', authenticateCustomer, listOrders);

@@ -1,6 +1,3 @@
-import crypto from 'crypto';
-import { prisma } from '../config/db.js';
-import { hashPassword } from '../utils/security.js';
 import {
   createCustomerOrder,
   getCustomerOrders,
@@ -11,49 +8,48 @@ import {
 import { getCustomerOrderTracking } from '../services/shipping.service.js';
 
 /**
- * Customer & Guest Order Creation
+ * Authenticated Customer Order Creation
  * POST /api/v1/orders
  */
 export async function createOrder(req, res, next) {
   try {
-    let customerId = req.user?.id;
-
-    if (!customerId) {
-      // Seamless guest checkout: auto-resolve or provision a guest customer
-      const rawAddress = req.body.shippingAddress || {};
-      const guestPhone = rawAddress.phone || '';
-      const guestName = rawAddress.recipientName || 'Guest Customer';
-      const cleanPhoneDigits = guestPhone.replace(/\D/g, '');
-      const inputEmail = req.body.customerEmail || req.body.email || req.body.accountEmail;
-
-      const guestEmail = inputEmail && inputEmail.includes('@')
-        ? inputEmail.trim().toLowerCase()
-        : cleanPhoneDigits.length >= 7
-        ? `guest_${cleanPhoneDigits}@guest.slidescoiety.com`
-        : `guest_${Date.now()}_${Math.random().toString(36).substring(2, 7)}@guest.slidescoiety.com`;
-
-      let existingUser = await prisma.user.findUnique({
-        where: { email: guestEmail }
+    if (!req.user?.id) {
+      return res.status(401).json({
+        success: false,
+        error: {
+          code: 'UNAUTHORIZED',
+          message: 'Authentication required. Please sign in to place an order.'
+        }
       });
-
-      if (!existingUser) {
-        const randomPassword = crypto.randomBytes(16).toString('hex');
-        const randomHash = await hashPassword(randomPassword);
-        existingUser = await prisma.user.create({
-          data: {
-            email: guestEmail,
-            passwordHash: randomHash,
-            fullName: guestName,
-            phone: guestPhone || null,
-            role: 'CUSTOMER',
-            isVerified: true
-          }
-        });
-      }
-
-      customerId = existingUser.id;
     }
 
+    const bodyUserId = req.body?.userId || req.body?.customerId;
+    if (bodyUserId && String(bodyUserId) !== String(req.user.id)) {
+      return res.status(403).json({
+        success: false,
+        error: {
+          code: 'FORBIDDEN_USER_OVERRIDE',
+          message: 'Cannot create an order for another user account.'
+        }
+      });
+    }
+
+    const inputEmail = req.body?.customerEmail || req.body?.email || req.body?.accountEmail;
+    if (
+      inputEmail &&
+      typeof inputEmail === 'string' &&
+      inputEmail.trim().toLowerCase() !== String(req.user.email || '').trim().toLowerCase()
+    ) {
+      return res.status(403).json({
+        success: false,
+        error: {
+          code: 'FORBIDDEN_EMAIL_MISMATCH',
+          message: 'Order email must match your authenticated account email.'
+        }
+      });
+    }
+
+    const customerId = req.user.id;
     const result = await createCustomerOrder(customerId, req.body);
 
     const statusCode = result.isIdempotentReplay ? 200 : 201;

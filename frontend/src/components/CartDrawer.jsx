@@ -125,8 +125,7 @@ export default function CartDrawer({
 
   const subtotal = items.reduce((acc, item) => acc + item.price * item.qty, 0);
   const shipping = items.length > 0 ? (subtotal >= 50000 ? 0 : 1500) : 0;
-  const tax = Math.round(subtotal * 0.18);
-  const total = subtotal + shipping + tax;
+  const total = subtotal + shipping;
 
   // Pre-fill user data when navigating to checkout
   const handleProceedToCheckout = () => {
@@ -299,7 +298,6 @@ export default function CartDrawer({
         `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
         `💰 *PRICING:*`,
         `• Subtotal: ${fmt(subtotal)}`,
-        `• GST (18% included): ${fmt(tax)}`,
         `• Logistics: ${shipping === 0 ? 'FREE' : fmt(shipping)}`,
         `• *Total: ${fmt(total)}*`,
         customerNotes ? `\n📝 *Notes:*\n"${customerNotes.trim()}"` : '',
@@ -465,10 +463,6 @@ export default function CartDrawer({
                   <div className="flex justify-between">
                     <span>Subtotal</span>
                     <span className="font-mono font-bold text-white">{fmt(subtotal)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>GST (18% included)</span>
-                    <span className="font-mono text-white">{fmt(tax)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Shipping</span>
@@ -670,10 +664,6 @@ export default function CartDrawer({
                 <div className="flex justify-between">
                   <span>Subtotal ({items.length} items)</span>
                   <span className="font-mono font-bold text-white">{fmt(subtotal)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span>GST (18% included)</span>
-                  <span className="font-mono text-white">{fmt(tax)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Express Logistics</span>

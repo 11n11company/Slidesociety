@@ -947,10 +947,12 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
                             <span className="text-slate-500">Subtotal ({selectedOrder.items?.length || 0} items)</span>
                             <span className="text-slate-900 font-bold">{fmt(selectedOrder.subtotal)}</span>
                           </div>
-                          <div className="flex justify-between">
-                            <span className="text-slate-500">GST (18% included)</span>
-                            <span className="text-slate-600">{fmt(selectedOrder.taxAmount)}</span>
-                          </div>
+                          {Number(selectedOrder.taxAmount) > 0 && (
+                            <div className="flex justify-between">
+                              <span className="text-slate-500">Tax / GST (Historical)</span>
+                              <span className="text-slate-600">{fmt(selectedOrder.taxAmount)}</span>
+                            </div>
+                          )}
                           <div className="flex justify-between">
                             <span className="text-slate-500">Express Logistics Fare</span>
                             <span className="text-slate-600">{fmt(selectedOrder.shippingAmount)}</span>
@@ -1091,17 +1093,12 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
                         <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs font-medium">
                           {(() => {
                             const curSubtotal = editItems.reduce((sum, it) => sum + (Number(it.unitPrice) * Number(it.quantity)), 0);
-                            const curTax = Math.round(curSubtotal * 0.18);
                             const curTotal = Math.max(0, curSubtotal + Number(editShipping || 0) - Number(editDiscount || 0));
                             return (
                               <>
                                 <div className="flex justify-between text-slate-500">
                                   <span>Calculated Subtotal:</span>
                                   <span className="text-slate-900 font-bold">{fmt(curSubtotal)}</span>
-                                </div>
-                                <div className="flex justify-between text-slate-500">
-                                  <span>GST (18% included):</span>
-                                  <span className="text-slate-700">{fmt(curTax)}</span>
                                 </div>
                                 <div className="flex justify-between text-slate-500">
                                   <span>Logistics Fare:</span>

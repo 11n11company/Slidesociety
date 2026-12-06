@@ -248,11 +248,11 @@ export async function renderInvoicePDFBuffer({ invoiceNumber, order, payment, us
       doc.fontSize(8.5).font('Helvetica');
 
       // Subtotal
-      doc.fillColor('#888888').text('Subtotal (Taxable Value):', summaryLeft, currentY);
+      doc.fillColor('#888888').text(tax > 0 ? 'Subtotal (Taxable Value):' : 'Subtotal:', summaryLeft, currentY);
       doc.fillColor('#FFFFFF').text(formatINR(subtotal), summaryLeft, currentY, { align: 'right', width: summaryWidth });
       currentY += 16;
 
-      // GST Breakdown
+      // Historical GST Breakdown (only rendered when stored order.taxAmount > 0)
       if (tax > 0) {
         const halfTax = tax / 2;
         doc.fillColor('#888888').text('CGST (9.0%):', summaryLeft, currentY);
@@ -385,6 +385,21 @@ export async function createInvoiceForOrder({ orderId, triggerSource = 'checkout
   const filename = `${invoiceNumber}.pdf`;
   const storageResult = await storageService.saveInvoicePDF(filename, pdfBuffer);
 
+  const orderTax = Number(order.taxAmount) || 0;
+  const computedTaxBreakdown = orderTax > 0
+    ? JSON.stringify({
+        taxRate: 18,
+        cgstRate: 9,
+        sgstRate: 9,
+        cgstAmount: (orderTax / 2).toFixed(2),
+        sgstAmount: (orderTax / 2).toFixed(2),
+        totalTax: orderTax.toFixed(2)
+      })
+    : JSON.stringify({
+        taxRate: 0,
+        totalTax: '0.00'
+      });
+
   // 8. Transactionally Record or Update Invoice in PostgreSQL
   let createdInvoice;
   if (order.invoice && forceRegenerate) {
@@ -401,14 +416,7 @@ export async function createInvoiceForOrder({ orderId, triggerSource = 'checkout
         pdfPath: storageResult.filePath,
         pdfUrl: `/api/v1/invoices/${invoiceNumber}/download`,
         status: 'GENERATED',
-        taxBreakdown: JSON.stringify({
-          taxRate: 18,
-          cgstRate: 9,
-          sgstRate: 9,
-          cgstAmount: (Number(order.taxAmount) / 2).toFixed(2),
-          sgstAmount: (Number(order.taxAmount) / 2).toFixed(2),
-          totalTax: Number(order.taxAmount).toFixed(2)
-        })
+        taxBreakdown: computedTaxBreakdown
       }
     });
   } else {
@@ -429,14 +437,7 @@ export async function createInvoiceForOrder({ orderId, triggerSource = 'checkout
           pdfUrl: `/api/v1/invoices/${invoiceNumber}/download`,
           status: 'GENERATED',
           emailStatus: 'PENDING',
-          taxBreakdown: JSON.stringify({
-            taxRate: 18,
-            cgstRate: 9,
-            sgstRate: 9,
-            cgstAmount: (Number(order.taxAmount) / 2).toFixed(2),
-            sgstAmount: (Number(order.taxAmount) / 2).toFixed(2),
-            totalTax: Number(order.taxAmount).toFixed(2)
-          })
+          taxBreakdown: computedTaxBreakdown
         }
       });
     } catch (dbErr) {
