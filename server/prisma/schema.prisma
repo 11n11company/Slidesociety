@@ -86,7 +86,6 @@ model User {
   orders              Order[]
   invoices            Invoice[]
   carts               Cart[]
-  notifications       Notification[]
   statusChanges       OrderStatusHistory[]
   shipmentStatusChanges ShipmentStatusHistory[]
   wishlistItems       WishlistItem[]
@@ -134,7 +133,6 @@ model Product {
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
 
-  variants           ProductVariant[]
   cartItems          CartItem[]
   orderItems         OrderItem[]
   reservations       StockReservation[]
@@ -145,21 +143,6 @@ model Product {
   @@index([isAvailable])
   @@index([priceInr])
   @@index([rating])
-}
-
-model ProductVariant {
-  id            String   @id @default(uuid())
-  productId     String
-  variantName   String
-  priceModifier Decimal  @default(0.00) @db.Decimal(10, 2)
-  sku           String?  @unique
-  stockQuantity Int      @default(20)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-
-  @@index([productId])
 }
 
 model Cart {
@@ -320,21 +303,6 @@ model Invoice {
   @@index([orderId])
   @@index([userId])
   @@index([status])
-}
-
-model Notification {
-  id        String   @id @default(uuid())
-  userId    String?
-  type      String   // "ORDER_UPDATE", "PAYMENT_SUCCESS", "SYSTEM_ALERT"
-  title     String
-  message   String   @db.Text
-  isRead    Boolean  @default(false)
-  createdAt DateTime @default(now())
-
-  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@index([isRead])
 }
 
 model OrderStatusHistory {

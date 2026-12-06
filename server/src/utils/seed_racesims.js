@@ -84,7 +84,6 @@ async function seed() {
   await prisma.cartItem.deleteMany({});
   await prisma.wishlistItem.deleteMany({});
   await prisma.productReview.deleteMany({});
-  await prisma.productVariant.deleteMany({});
   await prisma.stockReservation.deleteMany({});
   await prisma.product.deleteMany({});
 
