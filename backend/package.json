@@ -4,6 +4,9 @@
   "description": "Secure, modular Node.js Express API with PostgreSQL and Prisma for Slidescoiety Sim Racing Store",
   "main": "src/server.js",
   "type": "module",
+  "prisma": {
+    "schema": "../database/schema.prisma"
+  },
   "scripts": {
     "start": "node src/server.js",
     "build": "prisma generate",

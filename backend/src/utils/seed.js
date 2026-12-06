@@ -10,7 +10,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 function loadSeedProducts() {
-  const seedFile = path.resolve(__dirname, '../../prisma/seed_products.json');
+  const seedFile = path.resolve(__dirname, '../../../database/seed_products.json');
   if (fs.existsSync(seedFile)) {
     const raw = fs.readFileSync(seedFile, 'utf8');
     return JSON.parse(raw);

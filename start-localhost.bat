@@ -1,5 +1,5 @@
 @echo off
-cd /d "%~dp0"
+cd /d "%~dp0frontend"
 echo ========================================================
 echo Starting Slidescoiety Sim Racing Store (React + Vite)
 echo URL: http://localhost:5500
