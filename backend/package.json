@@ -10,6 +10,9 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test tests/*.test.js",
+    "test:unit": "node --test tests/phase6a.test.js tests/inventory.test.js",
+    "test:integration": "node --test tests/auth.test.js tests/orders.test.js tests/invoices-shipping.test.js tests/catalog-wishlist-reviews.test.js tests/admin.test.js",
+    "test:regression": "node --test tests/*.test.js",
     "build": "prisma generate",
     "postinstall": "prisma generate",
     "dev": "nodemon src/server.js",
