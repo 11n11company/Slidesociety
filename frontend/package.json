@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --port 5500",
     "start": "vite --port 5500 --host",
+    "test": "node --test tests/guest-cart.test.js",
     "test:e2e": "node --test tests/e2e.test.js"
   },
   "dependencies": {

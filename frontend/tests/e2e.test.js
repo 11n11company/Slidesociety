@@ -34,9 +34,25 @@ test('E2E Customer Storefront: Homepage, Browsing, Detail Modal, RigBuilder & Re
   const title = await page.title();
   assert.match(title, /Slidescoiety/i);
 
-  // Navigate to Shop
+  // Navigate to Shop & verify full-scroll catalog images (all 67 images load cleanly)
   await page.locator('header button').filter({ hasText: /^Shop$/i }).first().click();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(600);
+
+  const maxH = await page.evaluate(() => document.body.scrollHeight);
+  for (let y = 0; y <= maxH; y += 700) {
+    await page.evaluate((pos) => window.scrollTo(0, pos), y);
+    await page.waitForTimeout(200);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(1000);
+
+  const imgAudit = await page.evaluate(() => {
+    const imgs = Array.from(document.querySelectorAll('img'));
+    const broken = imgs.filter((i) => !i.complete || i.naturalWidth === 0).map((i) => i.getAttribute('src'));
+    return { total: imgs.length, brokenCount: broken.length, broken };
+  });
+  assert.ok(imgAudit.total >= 65, `Expected full catalog images, got ${imgAudit.total}`);
+  assert.equal(imgAudit.brokenCount, 0, `Broken catalog images found: ${JSON.stringify(imgAudit.broken)}`);
 
   // Category filter
   const wheelbaseBtn = page.locator('button').filter({ hasText: /^Wheelbase$/i }).first();
@@ -192,6 +208,21 @@ test('E2E CartDrawer & WhatsApp Checkout: shipping rules, no GST, and generated 
   await proceedBtn.click();
   await page.waitForTimeout(300);
 
+  // Verify every delivery form <label> has htmlFor matching a real input/textarea id
+  const labelAudit = await page.evaluate(() => {
+    const form = document.querySelector('form');
+    const labels = Array.from(form?.querySelectorAll('label') || []);
+    return labels.map((lbl) => {
+      const forId = lbl.getAttribute('for');
+      const target = forId ? document.getElementById(forId) : null;
+      return { text: lbl.textContent?.trim(), forId, hasTarget: Boolean(target) };
+    });
+  });
+  assert.ok(labelAudit.length >= 9, `Expected >= 9 checkout form labels, got ${labelAudit.length}`);
+  for (const item of labelAudit) {
+    assert.ok(item.forId && item.hasTarget, `Label "${item.text}" missing valid htmlFor/id association`);
+  }
+
   // Fill delivery form
   await page.locator('input[placeholder="e.g. Max Verstappen"]').fill('QA Test Driver');
   await page.locator('input[placeholder="+91 98765 43210"]').fill('9876543210');
@@ -216,6 +247,89 @@ test('E2E CartDrawer & WhatsApp Checkout: shipping rules, no GST, and generated 
   assert.match(decodedMsg, /Logistics:/);
   assert.match(decodedMsg, /Total:/);
   assert.equal(/\bGST\b/i.test(decodedMsg), false, 'WhatsApp message must NOT include GST');
+
+  await context.close();
+});
+
+test('E2E Guest Cart Persistence: add, reload, update qty, reload, and merge on sign-in without duplicates', async () => {
+  const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  const page = await context.newPage();
+
+  // Start as guest (401 on /auth/me)
+  let loggedIn = false;
+  let mergedPayload = null;
+  await page.route('**/api/v1/auth/me', async (route) => {
+    if (!loggedIn) {
+      await route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ success: false }) });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: true,
+        data: { user: { id: 'qa-guest-merged', fullName: 'QA Driver', email: 'qa@example.com', role: 'CUSTOMER', isVerified: true } }
+      })
+    });
+  });
+
+  await page.route('**/api/v1/auth/login', async (route) => {
+    loggedIn = true;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        success: true,
+        data: { user: { id: 'qa-guest-merged', fullName: 'QA Driver', email: 'qa@example.com', role: 'CUSTOMER', isVerified: true } }
+      })
+    });
+  });
+
+  await page.route('**/api/v1/cart/merge', async (route) => {
+    mergedPayload = route.request().postDataJSON();
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ success: true, data: { cartMap: mergedPayload.items } })
+    });
+  });
+
+  await page.route('**/api/v1/wishlist**', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [] }) });
+  });
+
+  await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+  await page.locator('header button').filter({ hasText: /^Shop$/i }).first().click();
+  await page.waitForTimeout(400);
+
+  // 1. Add product as guest
+  await page.locator('button').filter({ hasText: /add to cart/i }).first().click();
+  await page.waitForTimeout(300);
+
+  // 2. Refresh page and verify cart persists (badge = 1)
+  await page.reload({ waitUntil: 'networkidle' });
+  assert.equal(await page.locator('header button').filter({ hasText: /^1$/ }).count(), 1, 'Guest cart item must persist after reload');
+
+  // 3. Open CartDrawer, increment qty to 2, reload, confirm qty 2 persists
+  await page.locator('header button').filter({ hasText: /^1$/ }).first().click();
+  await page.waitForTimeout(300);
+  const plusBtn = page.locator('button[aria-label*="Increase" i], button:has-text("+")').first();
+  await plusBtn.click();
+  await page.waitForTimeout(300);
+  await page.reload({ waitUntil: 'networkidle' });
+  assert.equal(await page.locator('header button').filter({ hasText: /^2$/ }).count(), 1, 'Updated guest cart qty must persist after reload');
+
+  // 4. Sign in via Account modal and verify merge + guest localStorage cleared
+  await page.locator('header button').filter({ hasText: /Account/i }).first().click();
+  await page.waitForTimeout(300);
+  await page.locator('input[type="email"]').first().fill('qa@example.com');
+  await page.locator('input[type="password"]').first().fill('Password123');
+  await page.locator('button[type="submit"]').first().click();
+  await page.waitForTimeout(600);
+
+  assert.ok(mergedPayload && Object.keys(mergedPayload.items).length === 1, 'Guest cart must merge with no duplicate entries');
+  const guestStorageAfterMerge = await page.evaluate(() => localStorage.getItem('slidescoiety_guest_cart_v1'));
+  assert.equal(guestStorageAfterMerge, null, 'Guest localStorage cart must be cleared after merge');
 
   await context.close();
 });

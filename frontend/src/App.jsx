@@ -12,6 +12,12 @@ import { products, byId, updateSingleLiveProduct } from './data/products';
 import { authApi } from './services/authApi';
 import { wishlistApi } from './services/wishlistApi';
 import { productApi } from './services/productApi';
+import {
+  loadGuestCart,
+  saveGuestCart,
+  clearGuestCart,
+  sanitizeCartMap
+} from './utils/guestCartStorage';
 
 // Code-split Admin Dashboard to reduce initial storefront bundle size
 const AdminApp = React.lazy(() => import('./admin/AdminApp'));
@@ -20,7 +26,7 @@ export default function App() {
   const [currentView, setCurrentView] = useState('home');
   const [adminMode, setAdminMode] = useState(() => window.location.pathname.startsWith('/admin'));
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [cart, setCart] = useState({});
+  const [cart, setCart] = useState(() => loadGuestCart());
   const [wishlist, setWishlist] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [watchSetupOpen, setWatchSetupOpen] = useState(false);
@@ -44,7 +50,13 @@ export default function App() {
   // Hydrate catalog from database on mount & listen for real-time admin product updates
   useEffect(() => {
     // Initial catalog hydration from database
-    productApi.getProducts().catch((err) => console.warn('Catalog hydration notice:', err?.message));
+    productApi
+      .getProducts()
+      .then(() => {
+        // Prune any invalid/discontinued product IDs from restored guest cart
+        setCart((prev) => sanitizeCartMap(prev, (id) => Boolean(byId(id))));
+      })
+      .catch((err) => console.warn('Catalog hydration notice:', err?.message));
 
     const handleCatalogUpdate = (e) => {
       if (e.detail) {
@@ -59,11 +71,40 @@ export default function App() {
     return () => window.removeEventListener('slidescoiety:products-updated', handleCatalogUpdate);
   }, []);
 
-  // Check existing session on mount & sync wishlist
+  // Persist unauthenticated guest cart in localStorage
   useEffect(() => {
-    authApi.getMe().then((user) => {
+    if (!currentUser) {
+      saveGuestCart(cart);
+    }
+  }, [cart, currentUser]);
+
+  // Check existing session on mount & sync cart + wishlist
+  useEffect(() => {
+    authApi.getMe().then(async (user) => {
       if (user) {
         setCurrentUser(user);
+        const pendingGuestCart = loadGuestCart();
+        if (Object.keys(pendingGuestCart).length > 0) {
+          try {
+            const mergeRes = await authApi.mergeCart(pendingGuestCart);
+            if (mergeRes?.data?.cartMap) {
+              setCart(mergeRes.data.cartMap);
+              clearGuestCart();
+            }
+          } catch (err) {
+            console.warn('Initial cart merge error:', err);
+          }
+        } else {
+          try {
+            const cartRes = await authApi.getCart();
+            if (cartRes?.data?.cartMap) {
+              setCart(cartRes.data.cartMap);
+            }
+          } catch (err) {
+            console.warn('Initial cart sync error:', err);
+          }
+        }
+
         wishlistApi
           .getWishlist()
           .then((res) => {
@@ -93,9 +134,19 @@ export default function App() {
         const res = await authApi.mergeCart(cart);
         if (res?.data?.cartMap) {
           setCart(res.data.cartMap);
+          clearGuestCart();
         }
       } catch (err) {
         console.warn('Cart synchronization error:', err);
+      }
+    } else {
+      try {
+        const cartRes = await authApi.getCart();
+        if (cartRes?.data?.cartMap) {
+          setCart(cartRes.data.cartMap);
+        }
+      } catch (err) {
+        console.warn('Cart load error:', err);
       }
     }
 
@@ -127,6 +178,8 @@ export default function App() {
   const handleLogoutSuccess = () => {
     setCurrentUser(null);
     setWishlist([]);
+    setCart({});
+    clearGuestCart();
   };
 
   // Navigation router
@@ -333,7 +386,10 @@ export default function App() {
         onClose={() => setCartOpen(false)}
         cart={cart}
         onUpdateQty={handleUpdateQty}
-        onClearCart={() => setCart({})}
+        onClearCart={() => {
+          setCart({});
+          clearGuestCart();
+        }}
         onShowToast={showToast}
         currentUser={currentUser}
         onAuthSuccess={handleAuthSuccess}

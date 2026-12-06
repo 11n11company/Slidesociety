@@ -534,10 +534,11 @@ export default function CartDrawer({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="col-span-2 sm:col-span-1">
-                    <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                    <label htmlFor="checkout-recipient-name" className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
                       Full Name *
                     </label>
                     <input
+                      id="checkout-recipient-name"
                       type="text"
                       required
                       value={recipientName}
@@ -548,10 +549,11 @@ export default function CartDrawer({
                   </div>
 
                   <div className="col-span-2 sm:col-span-1">
-                    <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                    <label htmlFor="checkout-phone" className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
                       Phone / WhatsApp *
                     </label>
                     <input
+                      id="checkout-phone"
                       type="tel"
                       required
                       value={phone}
@@ -562,10 +564,11 @@ export default function CartDrawer({
                   </div>
 
                   <div className="col-span-2">
-                    <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                    <label htmlFor="checkout-street-line1" className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
                       Street Address *
                     </label>
                     <input
+                      id="checkout-street-line1"
                       type="text"
                       required
                       value={streetLine1}
@@ -576,10 +579,11 @@ export default function CartDrawer({
                   </div>
 
                   <div className="col-span-2">
-                    <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                    <label htmlFor="checkout-street-line2" className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
                       Apartment / Landmark (Optional)
                     </label>
                     <input
+                      id="checkout-street-line2"
                       type="text"
                       value={streetLine2}
                       onChange={(e) => setStreetLine2(e.target.value)}
@@ -589,10 +593,11 @@ export default function CartDrawer({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                    <label htmlFor="checkout-city" className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
                       City *
                     </label>
                     <input
+                      id="checkout-city"
                       type="text"
                       required
                       value={city}
@@ -603,10 +608,11 @@ export default function CartDrawer({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                    <label htmlFor="checkout-state" className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
                       State *
                     </label>
                     <input
+                      id="checkout-state"
                       type="text"
                       required
                       value={state}
@@ -617,10 +623,11 @@ export default function CartDrawer({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                    <label htmlFor="checkout-postal-code" className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
                       PIN Code *
                     </label>
                     <input
+                      id="checkout-postal-code"
                       type="text"
                       required
                       value={postalCode}
@@ -631,10 +638,11 @@ export default function CartDrawer({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                    <label htmlFor="checkout-country" className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
                       Country
                     </label>
                     <input
+                      id="checkout-country"
                       type="text"
                       value={country}
                       onChange={(e) => setCountry(e.target.value)}
@@ -644,10 +652,11 @@ export default function CartDrawer({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                  <label htmlFor="checkout-customer-notes" className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
                     Special Instructions / Notes (Optional)
                   </label>
                   <textarea
+                    id="checkout-customer-notes"
                     rows={2}
                     value={customerNotes}
                     onChange={(e) => setCustomerNotes(e.target.value)}
@@ -1031,12 +1040,13 @@ export default function CartDrawer({
             <form onSubmit={handleAuthModalSubmit} className="space-y-3.5">
               {authModalMode === 'register' && (
                 <div>
-                  <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                  <label htmlFor="checkout-auth-fullname" className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
                     Full Name *
                   </label>
                   <div className="relative">
                     <User className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="checkout-auth-fullname"
                       type="text"
                       required
                       value={authFullName}
@@ -1049,12 +1059,13 @@ export default function CartDrawer({
               )}
 
               <div>
-                <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                <label htmlFor="checkout-auth-email" className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
                   Email Address *
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
+                    id="checkout-auth-email"
                     type="email"
                     required
                     value={authEmail}
@@ -1066,12 +1077,13 @@ export default function CartDrawer({
               </div>
 
               <div>
-                <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
+                <label htmlFor="checkout-auth-password" className="block text-[11px] font-mono uppercase text-neutral-400 mb-1">
                   Password *
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-neutral-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
+                    id="checkout-auth-password"
                     type="password"
                     required
                     minLength={6}
