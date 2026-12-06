@@ -79,8 +79,8 @@ export async function createProduct(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid product payload',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid product payload',
+          details: err.issues
         }
       });
     }
@@ -116,8 +116,8 @@ export async function updateProduct(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid product update fields',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid product update fields',
+          details: err.issues
         }
       });
     }
@@ -198,8 +198,8 @@ export async function updateStock(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid stock update payload',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid stock update payload',
+          details: err.issues
         }
       });
     }

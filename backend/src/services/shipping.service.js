@@ -17,10 +17,10 @@ export const ALLOWED_SHIPMENT_TRANSITIONS = {
 
 // Zod Validation Schemas
 export const createShipmentSchema = z.object({
-  courierName: z.string({ required_error: 'Courier name is required' })
+  courierName: z.string({ error: 'Courier name is required' })
     .trim()
     .min(2, 'Courier name must be at least 2 characters'),
-  trackingNumber: z.string({ required_error: 'Tracking number is required' })
+  trackingNumber: z.string({ error: 'Tracking number is required' })
     .trim()
     .min(3, 'Tracking number must be at least 3 characters'),
   trackingUrl: z.string()
@@ -35,7 +35,7 @@ export const createShipmentSchema = z.object({
   estimatedDeliveryAt: z.preprocess((val) => {
     if (!val || val === '') return null;
     return typeof val === 'string' ? new Date(val) : val;
-  }, z.date({ invalid_type_error: 'Invalid estimated delivery date' }).nullable().optional()),
+  }, z.date({ error: 'Invalid estimated delivery date' }).nullable().optional()),
   notes: z.string().trim().max(1000, 'Notes cannot exceed 1000 characters').optional().nullable()
 });
 
@@ -54,7 +54,7 @@ export const updateShipmentSchema = z.object({
   estimatedDeliveryAt: z.preprocess((val) => {
     if (!val || val === '') return null;
     return typeof val === 'string' ? new Date(val) : val;
-  }, z.date({ invalid_type_error: 'Invalid estimated delivery date' }).nullable().optional()),
+  }, z.date({ error: 'Invalid estimated delivery date' }).nullable().optional()),
   notes: z.string().trim().max(1000, 'Notes cannot exceed 1000 characters').optional().nullable(),
   status: z.enum([
     'READY_FOR_DISPATCH',
@@ -77,7 +77,7 @@ export const updateShipmentStatusSchema = z.object({
     'DELIVERY_FAILED',
     'RETURN_TO_SENDER'
   ], {
-    errorMap: () => ({ message: 'Invalid shipment status value' })
+    error: 'Invalid shipment status value'
   }),
   notes: z.string().trim().max(1000).optional().nullable(),
   failureReason: z.string().trim().max(1000).optional().nullable()

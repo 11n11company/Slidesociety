@@ -85,8 +85,8 @@ export async function createShipment(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid shipment data',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid shipment data',
+          details: err.issues
         }
       });
     }
@@ -124,8 +124,8 @@ export async function updateShipment(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid shipment data',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid shipment data',
+          details: err.issues
         }
       });
     }
@@ -163,8 +163,8 @@ export async function updateStatus(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid shipment status data',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid shipment status data',
+          details: err.issues
         }
       });
     }

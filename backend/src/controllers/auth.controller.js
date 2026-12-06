@@ -44,8 +44,8 @@ export async function register(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid input data',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid input data',
+          details: err.issues
         }
       });
     }
@@ -77,8 +77,8 @@ export async function login(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid credentials format',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid credentials format',
+          details: err.issues
         }
       });
     }
@@ -124,8 +124,8 @@ export async function verifyEmail(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid token format',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid token format',
+          details: err.issues
         }
       });
     }
@@ -151,8 +151,8 @@ export async function forgotPassword(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid email address',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid email address',
+          details: err.issues
         }
       });
     }
@@ -178,8 +178,8 @@ export async function resetPassword(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid password format',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid password format',
+          details: err.issues
         }
       });
     }

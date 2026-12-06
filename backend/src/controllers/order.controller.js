@@ -71,8 +71,8 @@ export async function createOrder(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid order parameters',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid order parameters',
+          details: err.issues
         }
       });
     }
@@ -169,8 +169,8 @@ export async function cancelOrder(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid cancellation parameters',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid cancellation parameters',
+          details: err.issues
         }
       });
     }

@@ -92,8 +92,8 @@ export async function updateStatus(req, res, next) {
         success: false,
         error: {
           code: 'VALIDATION_ERROR',
-          message: err.errors[0]?.message || 'Invalid status parameter',
-          details: err.errors
+          message: err.issues[0]?.message || 'Invalid status parameter',
+          details: err.issues
         }
       });
     }
