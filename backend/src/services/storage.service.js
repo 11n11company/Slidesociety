@@ -34,7 +34,7 @@ function resolveSafePath(filename) {
   const targetPath = path.resolve(storageDir, safeName);
 
   // Path traversal assertion: targetPath must strictly reside within storageDir
-  if (!targetPath.startsWith(storageDir)) {
+  if (!targetPath.startsWith(storageDir + path.sep)) {
     throw new Error('Access denied: Path traversal attempt detected');
   }
 

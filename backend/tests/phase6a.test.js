@@ -21,11 +21,11 @@ function stub(target, key, impl, t) {
   });
 }
 
-function requestJson(server, method, path, { body, cookie } = {}) {
+function requestJson(server, method, path, { body, cookie, headers: extraHeaders } = {}) {
   return new Promise((resolve, reject) => {
     const addr = server.address();
     const payload = body ? JSON.stringify(body) : null;
-    const headers = { 'Content-Type': 'application/json' };
+    const headers = { 'Content-Type': 'application/json', ...(extraHeaders || {}) };
     if (cookie) headers.Cookie = cookie;
     if (payload) headers['Content-Length'] = Buffer.byteLength(payload);
 
@@ -373,6 +373,7 @@ test('Order & Admin HTTP security enforcement', async (t) => {
   // 2. Customer cannot spoof another customer's email (403)
   const spoofEmailRes = await requestJson(server, 'POST', '/api/v1/orders', {
     cookie: `slidescoiety_session=${customerToken}`,
+    headers: { Origin: 'http://localhost:5500' },
     body: {
       customerEmail: 'other@slidescoiety.com',
       items: [{ productId: 'prod-1', quantity: 1 }],
@@ -392,6 +393,7 @@ test('Order & Admin HTTP security enforcement', async (t) => {
   // 3. Request-body userId/customerId cannot override session identity (403)
   const spoofIdRes = await requestJson(server, 'POST', '/api/v1/orders', {
     cookie: `slidescoiety_session=${customerToken}`,
+    headers: { Origin: 'http://localhost:5500' },
     body: {
       userId: adminUser.id,
       customerEmail: customerUser.email,
@@ -450,6 +452,7 @@ test('Order & Admin HTTP security enforcement', async (t) => {
 
   const authOrderRes = await requestJson(server, 'POST', '/api/v1/orders', {
     cookie: `slidescoiety_session=${customerToken}`,
+    headers: { Origin: 'http://localhost:5500' },
     body: {
       customerEmail: customerUser.email,
       items: [{ productId: 'prod-1', quantity: 1 }],

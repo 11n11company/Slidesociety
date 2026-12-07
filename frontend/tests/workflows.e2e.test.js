@@ -181,6 +181,7 @@ test('Phase 6I E2E 3: Admin workflow on isolated test DB (login, dashboard, prod
   assert.match(await page.locator('body').innerText(), /SLIDE-TEST-1001/);
 
   const statusRes = await page.request.patch(`${env.frontendUrl}/api/v1/admin/orders/${env.seed.customerOrder.id}/status`, {
+    headers: { Origin: env.frontendUrl },
     data: { status: 'OUT_FOR_DELIVERY', notes: 'QA courier out for delivery' }
   });
   assert.equal(statusRes.status(), 200);

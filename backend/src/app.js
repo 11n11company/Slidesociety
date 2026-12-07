@@ -10,6 +10,7 @@ import { env } from './config/env.js';
 import apiRoutes from './routes/index.js';
 import { notFoundHandler } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { csrfProtection, isOriginAllowed } from './middleware/csrf.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -28,35 +29,18 @@ app.use(
   })
 );
 
-// 2. CORS Configuration (Restricted to configured frontend origin + staging/preview domains)
-const envOrigins = (env.CORS_ORIGIN || '')
-  .split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
-
-const allowedOrigins = [
-  ...envOrigins,
-  'http://localhost:5500',
-  'http://127.0.0.1:5500',
-  'http://localhost:5173'
-];
-
+// 2. CORS Configuration (Restricted to configured frontend origins; wildcards disabled in production)
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
-      if (
-        !origin ||
-        allowedOrigins.includes(origin) ||
-        origin.endsWith('.trycloudflare.com') ||
-        origin.endsWith('.vercel.app') ||
-        origin.endsWith('.up.railway.app') ||
-        origin.endsWith('.onrender.com') ||
-        origin.endsWith('.loca.lt')
-      ) {
+      if (!origin || isOriginAllowed(origin)) {
         return callback(null, true);
       }
-      return callback(new Error(`CORS blocked request from origin: ${origin}`));
+      const err = new Error(`CORS blocked request from origin: ${origin}`);
+      err.statusCode = 403;
+      err.isOperational = true;
+      return callback(err);
     },
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -82,8 +66,8 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// 5. Mount API Routes
-app.use('/api', apiRoutes);
+// 5. CSRF Origin/Referer Protection & API Routes
+app.use('/api', csrfProtection, apiRoutes);
 
 // 6. Serve static production frontend if built, otherwise API root greeting
 if (fs.existsSync(distPath) && fs.existsSync(path.join(distPath, 'index.html'))) {

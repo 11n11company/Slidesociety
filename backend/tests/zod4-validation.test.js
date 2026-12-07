@@ -172,6 +172,7 @@ test('Zod 4 Middleware & Controllers: validateRequest and HTTP controllers retur
   // Admin product creation validation error
   const badAdminProd = await requestJson(server, 'POST', '/api/v1/admin/products', {
     cookie: adminCookie,
+    headers: { Origin: 'http://localhost:5500' },
     body: { id: 'BAD ID', category: 'Wheelbase', priceInr: -10 }
   });
   assert.equal(badAdminProd.status, 400);
@@ -181,6 +182,7 @@ test('Zod 4 Middleware & Controllers: validateRequest and HTTP controllers retur
   // Admin shipment creation validation error
   const badShipment = await requestJson(server, 'POST', '/api/v1/admin/orders/ord-1/shipment', {
     cookie: adminCookie,
+    headers: { Origin: 'http://localhost:5500' },
     body: {}
   });
   assert.equal(badShipment.status, 400);
