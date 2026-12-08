@@ -1,0 +1,10 @@
+.git
+**/node_modules
+frontend
+.env
+.env.*
+!backend/.env.example
+backend/storage
+storage
+*.log
+*.pdf
