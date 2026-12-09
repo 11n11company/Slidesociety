@@ -265,24 +265,6 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
             const prods = stationProductsMap[section.id] || [];
             const isSkipped = !!skippedStations[section.id];
 
-            // Count selected items in this section
-            const selectedInSection = prods.filter((p) => !!build[p.id]);
-            const hasSelection = selectedInSection.length > 0;
-
-            // Compute status badge
-            let badgeText = section.status;
-            let badgeStyle = 'text-neutral-400 bg-white/5 border-white/10';
-
-            if (hasSelection) {
-              badgeText = section.multi ? `ADDED (${selectedInSection.length}) ✓` : null;
-              badgeStyle = 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30';
-            } else if (isSkipped) {
-              badgeText = 'SKIPPED';
-              badgeStyle = 'text-neutral-500 bg-neutral-900 border-white/5 line-through';
-            } else if (section.status === 'REQUIRED') {
-              badgeStyle = 'text-amber-400 bg-amber-500/15 border-amber-500/30';
-            }
-
             return (
               <div
                 key={section.id}
@@ -299,14 +281,6 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
                       {section.title}
                     </h2>
                   </div>
-
-                  {badgeText && (
-                    <span
-                      className={`font-mono text-[10px] font-bold px-2.5 py-1 rounded-full border uppercase tracking-wider ${badgeStyle}`}
-                    >
-                      {badgeText}
-                    </span>
-                  )}
                 </div>
 
                 {/* Station Hint */}
