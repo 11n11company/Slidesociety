@@ -63,7 +63,6 @@ export default function FeaturedGrid({
     isFullShop &&
     (selectedCategory === 'Cockpit' ||
       selectedCategory === 'Cockpit frames' ||
-      selectedCategory === 'Accessories' ||
       selectedCategory === 'Bundles');
 
   // Fetch filtered and sorted products when discovery parameters change
