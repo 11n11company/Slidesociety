@@ -18,7 +18,7 @@ export default {
       },
       fontFamily: {
         sans: ['"Inter"', '"DM Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['"Barlow Condensed"', 'sans-serif'],
+        display: ['"Space Grotesk"', '"Inter"', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace']
       }
     },
