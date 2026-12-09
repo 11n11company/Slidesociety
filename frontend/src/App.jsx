@@ -27,6 +27,7 @@ export default function App() {
   const [currentView, setCurrentView] = useState('home');
   const [adminMode, setAdminMode] = useState(() => window.location.pathname.startsWith('/admin'));
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [standaloneSection, setStandaloneSection] = useState(null);
   const [cart, setCart] = useState(() => loadGuestCart());
   const [wishlist, setWishlist] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -195,9 +196,10 @@ export default function App() {
   };
 
   // Navigation router
-  const handleNavigate = useCallback((view, category = 'All') => {
+  const handleNavigate = useCallback((view, category = 'All', options = {}) => {
     setCurrentView(view);
     setSelectedCategory(category);
+    setStandaloneSection(options.standalone || null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -275,6 +277,7 @@ export default function App() {
       <Navbar
         currentView={currentView}
         selectedCategory={selectedCategory}
+        standaloneSection={standaloneSection}
         onNavigate={handleNavigate}
         cartCount={cartTotalCount}
         onOpenCart={() => setCartOpen(true)}
@@ -373,6 +376,7 @@ export default function App() {
             }}
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
+            standaloneSection={standaloneSection}
             onNavigateToShop={() => {}}
             isFullShop={true}
           />

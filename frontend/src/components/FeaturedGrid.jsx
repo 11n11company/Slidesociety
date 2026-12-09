@@ -15,6 +15,7 @@ export default function FeaturedGrid({
   onOpenDetail,
   selectedCategory,
   onSelectCategory,
+  standaloneSection = null,
   onNavigateToShop,
   isFullShop = false
 }) {
@@ -59,11 +60,7 @@ export default function FeaturedGrid({
     return { minPrice: undefined, maxPrice: undefined };
   }, [priceFilter, customMinPrice, customMaxPrice]);
 
-  const isStandaloneSection =
-    isFullShop &&
-    (selectedCategory === 'Cockpit' ||
-      selectedCategory === 'Cockpit frames' ||
-      selectedCategory === 'Bundles');
+  const isStandaloneSection = Boolean(isFullShop && standaloneSection);
 
   // Fetch filtered and sorted products when discovery parameters change
   useEffect(() => {
@@ -150,23 +147,23 @@ export default function FeaturedGrid({
             <span className="w-1.5 h-1.5 rounded-full bg-[#e50914]" />
             {!isFullShop
               ? 'CHAMPIONSHIP HARDWARE'
-              : selectedCategory === 'Cockpit' || selectedCategory === 'Cockpit frames'
+              : standaloneSection === 'cockpits'
                 ? 'CHASSIS & FRAMES'
-                : selectedCategory === 'Accessories'
-                  ? 'MOUNTS, SHIFTERS & ADD-ONS'
-                  : selectedCategory === 'Bundles'
-                    ? 'COMPLETE FIXED RIG PACKAGES'
+                : standaloneSection === 'bundles'
+                  ? 'COMPLETE FIXED RIG PACKAGES'
+                  : selectedCategory === 'Accessories'
+                    ? 'MOUNTS, SHIFTERS & ADD-ONS'
                     : 'COMPLETE HARDWARE CATALOG'}
           </div>
           <h2 className="font-display font-black text-3xl sm:text-5xl uppercase text-white tracking-tight leading-none">
             {!isFullShop
               ? 'THE STARTING GRID.'
-              : selectedCategory === 'Cockpit' || selectedCategory === 'Cockpit frames'
+              : standaloneSection === 'cockpits'
                 ? 'COCKPITS.'
-                : selectedCategory === 'Accessories'
-                  ? 'ACCESSORIES.'
-                  : selectedCategory === 'Bundles'
-                    ? 'BUNDLES.'
+                : standaloneSection === 'bundles'
+                  ? 'BUNDLES.'
+                  : selectedCategory === 'Accessories'
+                    ? 'ACCESSORIES.'
                     : 'SHOP THE GRID.'}
           </h2>
         </div>

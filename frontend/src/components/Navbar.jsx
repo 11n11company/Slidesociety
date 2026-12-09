@@ -4,6 +4,7 @@ import { Search, Heart, ShoppingCart, User, ChevronDown, Menu, X } from 'lucide-
 export default function Navbar({
   currentView,
   selectedCategory,
+  standaloneSection,
   onNavigate,
   cartCount,
   onOpenCart,
@@ -30,15 +31,15 @@ export default function Navbar({
   const navLinks = [
     { id: 'home', label: 'Home' },
     { id: 'shop', label: 'Shop', hasDropdown: true },
-    { id: 'cockpits', label: 'Cockpits', category: 'Cockpit' },
+    { id: 'cockpits', label: 'Cockpits', category: 'Cockpit', standalone: 'cockpits' },
     { id: 'accessories', label: 'Accessories', category: 'Accessories' },
-    { id: 'bundles', label: 'Bundles', category: 'Bundles' },
+    { id: 'bundles', label: 'Bundles', category: 'Bundles', standalone: 'bundles' },
     { id: 'builder', label: 'Build My Setup' }
   ];
 
   const handleNavClick = (link) => {
     if (link.category) {
-      onNavigate('shop', link.category);
+      onNavigate('shop', link.category, link.standalone ? { standalone: link.standalone } : {});
     } else {
       onNavigate(link.id);
     }
@@ -78,12 +79,13 @@ export default function Navbar({
                 type="button"
                 onClick={() => handleNavClick(link)}
                 className={`text-xs font-semibold tracking-wide transition-colors flex items-center gap-1 py-2 ${
-                  (link.category
-                    ? currentView === 'shop' && selectedCategory === link.category
-                    : link.id === 'shop'
-                      ? currentView === 'shop' &&
-                        !['Cockpit', 'Cockpit frames', 'Accessories', 'Bundles'].includes(selectedCategory)
-                      : currentView === link.id)
+                  (link.standalone
+                    ? currentView === 'shop' && standaloneSection === link.standalone
+                    : link.category
+                      ? currentView === 'shop' && !standaloneSection && selectedCategory === link.category
+                      : link.id === 'shop'
+                        ? currentView === 'shop' && !standaloneSection && selectedCategory !== 'Accessories'
+                        : currentView === link.id)
                     ? 'text-white'
                     : 'text-neutral-300 hover:text-white'
                 }`}
@@ -229,7 +231,7 @@ export default function Navbar({
           </button>
           <button
             type="button"
-            onClick={() => { onNavigate('shop', 'Cockpit'); setMobileOpen(false); }}
+            onClick={() => { onNavigate('shop', 'Cockpit', { standalone: 'cockpits' }); setMobileOpen(false); }}
             className="block w-full text-left text-neutral-300 font-medium text-sm py-2"
           >
             Cockpits & Chassis
@@ -243,7 +245,7 @@ export default function Navbar({
           </button>
           <button
             type="button"
-            onClick={() => { onNavigate('shop', 'Bundles'); setMobileOpen(false); }}
+            onClick={() => { onNavigate('shop', 'Bundles', { standalone: 'bundles' }); setMobileOpen(false); }}
             className="block w-full text-left text-neutral-300 font-medium text-sm py-2"
           >
             Bundles

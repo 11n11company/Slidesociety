@@ -32,7 +32,7 @@ export default function Footer({ onNavigate }) {
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('shop', 'Cockpit')}
+            onClick={() => onNavigate('shop', 'Cockpit', { standalone: 'cockpits' })}
             className="text-neutral-400 hover:text-white transition-colors"
           >
             Cockpits
@@ -46,7 +46,7 @@ export default function Footer({ onNavigate }) {
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('shop', 'Bundles')}
+            onClick={() => onNavigate('shop', 'Bundles', { standalone: 'bundles' })}
             className="text-neutral-400 hover:text-white transition-colors"
           >
             Bundles
