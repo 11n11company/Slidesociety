@@ -29,8 +29,8 @@ export default function Hero({ onBuildClick, onWatchSetupClick, onShowToast }) {
       <div className="absolute inset-0 z-0 overflow-hidden w-full h-full">
         <picture className="w-full h-full block">
           {/* Mobile-tailored full cockpit rig backdrop (<640px) */}
-          <source srcSet="/hero-backdrop-mobile.webp?v=4" media="(max-width: 639px)" type="image/webp" />
-          <source srcSet="/hero-backdrop-mobile.jpg?v=4" media="(max-width: 639px)" type="image/jpeg" />
+          <source srcSet="/hero-backdrop-mobile.webp?v=5" media="(max-width: 639px)" type="image/webp" />
+          <source srcSet="/hero-backdrop-mobile.jpg?v=5" media="(max-width: 639px)" type="image/jpeg" />
           {/* Desktop Ultra-HD widescreen source */}
           <source srcSet="/hero-backdrop-ultra-hd.webp?v=14" type="image/webp" />
           <img
@@ -54,7 +54,7 @@ export default function Hero({ onBuildClick, onWatchSetupClick, onShowToast }) {
       </div>
 
       {/* Responsive Content Container */}
-      <div className="relative z-10 w-full max-w-[1920px] mx-auto h-[84vh] min-h-[560px] max-h-[660px] sm:h-[100dvh] sm:max-h-none sm:min-h-[520px] flex items-start pt-36 sm:pt-36 md:pt-40 lg:pt-44 xl:pt-48">
+      <div className="relative z-10 w-full max-w-[1920px] mx-auto h-[100dvh] min-h-[560px] flex items-start pt-36 md:pt-40 lg:pt-44 xl:pt-48">
 
         {/* Crisp Vector Typography & Actions (Matching Mockup Coordinates) */}
         <div className="relative z-10 w-full px-5 sm:px-10 lg:px-14 xl:px-16 pointer-events-none">
