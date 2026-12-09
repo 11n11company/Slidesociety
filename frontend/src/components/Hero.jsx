@@ -29,12 +29,12 @@ export default function Hero({ onBuildClick, onWatchSetupClick, onShowToast }) {
       <div className="absolute inset-0 z-0 overflow-hidden w-full h-full">
         <picture className="w-full h-full block">
           {/* Mobile-tailored full cockpit rig backdrop (<640px) */}
-          <source srcSet="/hero-backdrop-mobile.webp?v=3" media="(max-width: 639px)" type="image/webp" />
-          <source srcSet="/hero-backdrop-mobile.jpg?v=3" media="(max-width: 639px)" type="image/jpeg" />
+          <source srcSet="/hero-backdrop-mobile.webp?v=4" media="(max-width: 639px)" type="image/webp" />
+          <source srcSet="/hero-backdrop-mobile.jpg?v=4" media="(max-width: 639px)" type="image/jpeg" />
           {/* Desktop Ultra-HD widescreen source */}
-          <source srcSet="/hero-backdrop-ultra-hd.webp?v=7" type="image/webp" />
+          <source srcSet="/hero-backdrop-ultra-hd.webp?v=8" type="image/webp" />
           <img
-            src="/hero-backdrop-ultra-hd.jpg?v=7"
+            src="/hero-backdrop-ultra-hd.jpg?v=8"
             alt="P1-X Sim Racing Cockpit - Slidesociety"
             loading="eager"
             fetchPriority="high"
