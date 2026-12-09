@@ -189,26 +189,6 @@ export default function AdminLayout({
               {title}
             </h2>
           </div>
-
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 text-xs">
-              <span className="text-slate-500">Logged in as:</span>
-              <span className="font-semibold text-slate-900">{currentUser?.fullName || currentUser?.email}</span>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase border bg-emerald-50 text-emerald-700 border-emerald-200">
-                {currentUser?.role || 'ADMIN'}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              onClick={onLogout}
-              className="p-2 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 transition-colors"
-              title="Sign Out"
-              aria-label="Sign Out"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
         </header>
 
         {/* Content Page Outlet */}
