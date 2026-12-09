@@ -32,7 +32,7 @@ export default function Footer({ onNavigate }) {
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('shop', 'Cockpit frames')}
+            onClick={() => onNavigate('shop', 'Cockpit')}
             className="text-neutral-400 hover:text-white transition-colors"
           >
             Cockpits
@@ -43,6 +43,13 @@ export default function Footer({ onNavigate }) {
             className="text-neutral-400 hover:text-white transition-colors"
           >
             Accessories
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('shop', 'Bundles')}
+            className="text-neutral-400 hover:text-white transition-colors"
+          >
+            Bundles
           </button>
           <button
             type="button"

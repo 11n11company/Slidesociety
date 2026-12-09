@@ -54,8 +54,15 @@ export async function getAllProducts({
 
       if (cleanCategory && cleanCategory.toLowerCase() !== 'all') {
         const catLower = cleanCategory.toLowerCase();
-        if (catLower === 'accessories' || catLower === 'mounts & adjustments') {
-          where.category = { in: ['Monitor mounts', 'Keyboard trays', 'Cable-management kits'] };
+        if (catLower === 'cockpit' || catLower === 'cockpits' || catLower === 'cockpit frames') {
+          where.category = { in: ['Cockpit', 'Cockpits', 'Cockpit frames'], mode: 'insensitive' };
+        } else if (catLower === 'accessories' || catLower === 'mounts & adjustments') {
+          where.category = {
+            in: ['Accessories', 'Monitor mounts', 'Keyboard trays', 'Cable-management kits', 'Shifter', 'Handbrake', 'Monitor Stand'],
+            mode: 'insensitive'
+          };
+        } else if (catLower === 'bundles' || catLower === 'bundle') {
+          where.category = { in: ['Bundles', 'Bundle'], mode: 'insensitive' };
         } else {
           where.category = { equals: cleanCategory, mode: 'insensitive' };
         }

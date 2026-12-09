@@ -13,7 +13,8 @@ export const categories = [
   'Handbrake',
   'Monitor',
   'Sim PC',
-  'Accessories'
+  'Accessories',
+  'Bundles'
 ];
 
 export const RIG_SECTIONS = [

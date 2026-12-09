@@ -29,7 +29,7 @@ export default function Navbar({
   const navLinks = [
     { id: 'home', label: 'Home' },
     { id: 'shop', label: 'Shop', hasDropdown: true },
-    { id: 'cockpits', label: 'Cockpits', category: 'Cockpit frames' },
+    { id: 'cockpits', label: 'Cockpits', category: 'Cockpit' },
     { id: 'accessories', label: 'Accessories', category: 'Accessories' },
     { id: 'bundles', label: 'Bundles', category: 'Bundles' },
     { id: 'builder', label: 'Build My Setup' }
@@ -101,7 +101,7 @@ export default function Navbar({
                     </button>
                     <button
                       type="button"
-                      onClick={() => { onNavigate('shop', 'Cockpit frames'); setShopDropdown(false); }}
+                      onClick={() => { onNavigate('shop', 'Cockpit'); setShopDropdown(false); }}
                       className="w-full text-left px-3 py-2 text-xs font-medium text-neutral-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
                     >
                       Cockpit Frames & Chassis
@@ -228,7 +228,7 @@ export default function Navbar({
           </button>
           <button
             type="button"
-            onClick={() => { onNavigate('shop', 'Cockpit frames'); setMobileOpen(false); }}
+            onClick={() => { onNavigate('shop', 'Cockpit'); setMobileOpen(false); }}
             className="block w-full text-left text-neutral-300 font-medium text-sm py-2"
           >
             Cockpits & Chassis
@@ -239,6 +239,13 @@ export default function Navbar({
             className="block w-full text-left text-neutral-300 font-medium text-sm py-2"
           >
             Accessories & Mounts
+          </button>
+          <button
+            type="button"
+            onClick={() => { onNavigate('shop', 'Bundles'); setMobileOpen(false); }}
+            className="block w-full text-left text-neutral-300 font-medium text-sm py-2"
+          >
+            Bundles
           </button>
           <button
             type="button"

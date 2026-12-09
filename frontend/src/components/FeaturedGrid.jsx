@@ -140,10 +140,26 @@ export default function FeaturedGrid({
         <div>
           <div className="flex items-center gap-2 text-[#e50914] font-mono text-[11px] font-bold tracking-widest uppercase mb-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#e50914]" />
-            {isFullShop ? 'COMPLETE HARDWARE CATALOG' : 'CHAMPIONSHIP HARDWARE'}
+            {!isFullShop
+              ? 'CHAMPIONSHIP HARDWARE'
+              : selectedCategory === 'Cockpit' || selectedCategory === 'Cockpit frames'
+                ? 'CHASSIS & FRAMES'
+                : selectedCategory === 'Accessories'
+                  ? 'MOUNTS, SHIFTERS & ADD-ONS'
+                  : selectedCategory === 'Bundles'
+                    ? 'COMPLETE FIXED RIG PACKAGES'
+                    : 'COMPLETE HARDWARE CATALOG'}
           </div>
           <h2 className="font-display font-black text-3xl sm:text-5xl uppercase text-white tracking-tight leading-none">
-            {isFullShop ? 'SHOP THE GRID.' : 'THE STARTING GRID.'}
+            {!isFullShop
+              ? 'THE STARTING GRID.'
+              : selectedCategory === 'Cockpit' || selectedCategory === 'Cockpit frames'
+                ? 'COCKPITS.'
+                : selectedCategory === 'Accessories'
+                  ? 'ACCESSORIES.'
+                  : selectedCategory === 'Bundles'
+                    ? 'BUNDLES.'
+                    : 'SHOP THE GRID.'}
           </h2>
         </div>
 
