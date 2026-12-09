@@ -29,12 +29,12 @@ export default function Hero({ onBuildClick, onWatchSetupClick, onShowToast }) {
       <div className="absolute inset-0 z-0 overflow-hidden w-full h-full">
         <picture className="w-full h-full block">
           {/* Mobile-tailored full cockpit rig backdrop (<640px) */}
-          <source srcSet="/hero-backdrop-mobile.webp?v=2" media="(max-width: 639px)" type="image/webp" />
-          <source srcSet="/hero-backdrop-mobile.jpg?v=2" media="(max-width: 639px)" type="image/jpeg" />
+          <source srcSet="/hero-backdrop-mobile.webp?v=3" media="(max-width: 639px)" type="image/webp" />
+          <source srcSet="/hero-backdrop-mobile.jpg?v=3" media="(max-width: 639px)" type="image/jpeg" />
           {/* Desktop Ultra-HD widescreen source */}
-          <source srcSet="/hero-backdrop-ultra-hd.webp?v=6" type="image/webp" />
+          <source srcSet="/hero-backdrop-ultra-hd.webp?v=7" type="image/webp" />
           <img
-            src="/hero-backdrop-ultra-hd.jpg?v=6"
+            src="/hero-backdrop-ultra-hd.jpg?v=7"
             alt="P1-X Sim Racing Cockpit - Slidesociety"
             loading="eager"
             fetchPriority="high"
@@ -54,7 +54,7 @@ export default function Hero({ onBuildClick, onWatchSetupClick, onShowToast }) {
       </div>
 
       {/* Responsive Content Container */}
-      <div className="relative z-10 w-full max-w-[1920px] mx-auto h-[84vh] min-h-[560px] max-h-[660px] sm:h-[85vh] sm:max-h-[760px] lg:max-h-[840px] xl:max-h-[890px] sm:min-h-[520px] flex items-start pt-20 sm:pt-32 md:pt-36 lg:pt-40 xl:pt-44">
+      <div className="relative z-10 w-full max-w-[1920px] mx-auto h-[84vh] min-h-[560px] max-h-[660px] sm:h-[85vh] sm:max-h-[760px] lg:max-h-[840px] xl:max-h-[890px] sm:min-h-[520px] flex items-start pt-36 sm:pt-32 md:pt-36 lg:pt-40 xl:pt-44">
 
         {/* Crisp Vector Typography & Actions (Matching Mockup Coordinates) */}
         <div className="relative z-10 w-full px-5 sm:px-10 lg:px-14 xl:px-16 pointer-events-none">

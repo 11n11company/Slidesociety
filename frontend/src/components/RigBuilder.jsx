@@ -253,25 +253,6 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
             );
           })}
         </div>
-
-        {/* Rookie Programme Banner */}
-        <div className="mt-6 p-4 rounded-2xl bg-neutral-900/80 border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 font-mono">
-            <span className="text-[#e50914] font-black text-sm">///</span>
-            <span className="font-bold text-white uppercase tracking-wider">ROOKIE PROGRAMME</span>
-            <span className="text-neutral-400 hidden md:inline">—</span>
-            <span className="text-neutral-300">
-              First season? Start with an all-in-one bundle, upgrade-ready as you get faster.
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleApplyPreset(QUICK_PRESETS[0])}
-            className="text-[#e50914] hover:underline font-mono font-bold whitespace-nowrap"
-          >
-            Apply Starter GT Bundle →
-          </button>
-        </div>
       </div>
 
       {/* ======================================================== */}
@@ -293,7 +274,7 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
             let badgeStyle = 'text-neutral-400 bg-white/5 border-white/10';
 
             if (hasSelection) {
-              badgeText = section.multi ? `ADDED (${selectedInSection.length}) ✓` : 'COMPLETED ✓';
+              badgeText = section.multi ? `ADDED (${selectedInSection.length}) ✓` : null;
               badgeStyle = 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30';
             } else if (isSkipped) {
               badgeText = 'SKIPPED';
@@ -319,11 +300,13 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
                     </h2>
                   </div>
 
-                  <span
-                    className={`font-mono text-[10px] font-bold px-2.5 py-1 rounded-full border uppercase tracking-wider ${badgeStyle}`}
-                  >
-                    {badgeText}
-                  </span>
+                  {badgeText && (
+                    <span
+                      className={`font-mono text-[10px] font-bold px-2.5 py-1 rounded-full border uppercase tracking-wider ${badgeStyle}`}
+                    >
+                      {badgeText}
+                    </span>
+                  )}
                 </div>
 
                 {/* Station Hint */}
