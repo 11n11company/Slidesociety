@@ -239,7 +239,7 @@ test('E2E CartDrawer & WhatsApp Checkout: shipping rules, no GST, and generated 
 
   const waUrls = await page.evaluate(() => window.__openedWaUrls);
   assert.equal(waUrls.length, 1, 'WhatsApp URL must be opened once');
-  assert.match(waUrls[0], /^https:\/\/wa\.me\/917902482052\?text=/);
+  assert.match(waUrls[0], /^https:\/\/wa\.me\/918138003977\?text=/);
 
   const decodedMsg = decodeURIComponent(waUrls[0].split('?text=')[1]);
   assert.match(decodedMsg, /SLIDE-QA-1001/);

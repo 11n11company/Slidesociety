@@ -286,7 +286,7 @@ test('Phase 6I E2E 4: WhatsApp checkout handoff, URL encoding, failure cart rete
 
   const waUrls = await page.evaluate(() => window.__openedWaUrls);
   assert.equal(waUrls.length, 1, 'WhatsApp URL must open once after successful order');
-  assert.match(waUrls[0], /^https:\/\/wa\.me\/917902482052\?text=/);
+  assert.match(waUrls[0], /^https:\/\/wa\.me\/918138003977\?text=/);
   assert.ok(waUrls[0].includes(encodeURIComponent('Rig & Pedals + 100% check')), 'Special characters must be URL-encoded');
 
   const decodedMsg = decodeURIComponent(waUrls[0].split('?text=')[1]);

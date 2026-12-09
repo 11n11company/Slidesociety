@@ -278,7 +278,7 @@ export default function CartDrawer({
       onClearCart?.();
 
       // 3. Compile clean, readable WhatsApp message
-      const technicianPhone = import.meta.env.VITE_WHATSAPP_NUMBER || '917902482052';
+      const technicianPhone = import.meta.env.VITE_WHATSAPP_NUMBER || '918138003977';
       const itemsListText = items.map((it, idx) => `  ${idx + 1}. *${it.name}* (x${it.qty}) — ${fmt(it.price * it.qty)}`).join('\n');
 
       const userEmail = activeUser?.email || accountEmail.trim();
@@ -755,7 +755,7 @@ export default function CartDrawer({
               <button
                 type="button"
                 onClick={() => {
-                  const technicianPhone = import.meta.env.VITE_WHATSAPP_NUMBER || '917902482052';
+                  const technicianPhone = import.meta.env.VITE_WHATSAPP_NUMBER || '918138003977';
                   const waUrl = `https://wa.me/${technicianPhone}?text=${encodeURIComponent(`Hi Slidesociety! Following up on Order #${placedOrder.orderNumber} to finalize build configuration and payment.`)}`;
                   window.open(waUrl, '_blank');
                 }}

@@ -157,7 +157,7 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
 
   // Open WhatsApp with detailed inquiry
   const handleSendToRaceEngineer = () => {
-    const technicianPhone = import.meta.env.VITE_WHATSAPP_NUMBER || '917902482052';
+    const technicianPhone = import.meta.env.VITE_WHATSAPP_NUMBER || '918138003977';
 
     const itemsText = selectedItems
       .map((p, idx) => `  ${idx + 1}. *${p.name}* (${p.category || p.cat}) — ${fmt(p.price)}`)
