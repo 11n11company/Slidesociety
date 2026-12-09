@@ -199,6 +199,16 @@ export default function Navbar({
             <span>{currentUser ? currentUser.fullName.split(' ')[0] : 'Account'}</span>
           </button>
 
+          {/* Mobile Account Icon Button */}
+          <button
+            type="button"
+            onClick={onOpenAccount}
+            className="sm:hidden text-neutral-300 hover:text-white transition-colors p-1.5 rounded-full hover:bg-white/5"
+            aria-label="Open Account"
+          >
+            <User className="w-4 h-4" />
+          </button>
+
           {/* Mobile Menu Toggle */}
           <button
             type="button"
