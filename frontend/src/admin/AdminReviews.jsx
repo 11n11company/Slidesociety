@@ -25,6 +25,12 @@ export default function AdminReviews({ currentUser }) {
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
+  useEffect(() => {
+    if (!successMsg) return;
+    const t = setTimeout(() => setSuccessMsg(''), 3500);
+    return () => clearTimeout(t);
+  }, [successMsg]);
+
   // Filtering & Search
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [search, setSearch] = useState('');

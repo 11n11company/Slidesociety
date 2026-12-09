@@ -17,6 +17,12 @@ export default function AdminInvoices({ currentUser }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionSuccess, setActionSuccess] = useState('');
+
+  useEffect(() => {
+    if (!actionSuccess) return;
+    const t = setTimeout(() => setActionSuccess(''), 3500);
+    return () => clearTimeout(t);
+  }, [actionSuccess]);
   const [downloadingId, setDownloadingId] = useState(null);
   const [resendingId, setResendingId] = useState(null);
 
