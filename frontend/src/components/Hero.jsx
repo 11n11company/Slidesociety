@@ -54,7 +54,7 @@ export default function Hero({ onBuildClick, onWatchSetupClick, onShowToast }) {
       </div>
 
       {/* Responsive Content Container */}
-      <div className="relative z-10 w-full max-w-[1920px] mx-auto h-[100dvh] min-h-[560px] flex items-start pt-40 sm:pt-36 md:pt-40 lg:pt-44 xl:pt-48">
+      <div className="relative z-10 w-full max-w-[1920px] mx-auto h-[84vh] min-h-[560px] max-h-[660px] sm:h-[100dvh] sm:max-h-none sm:min-h-[520px] flex items-start pt-36 sm:pt-36 md:pt-40 lg:pt-44 xl:pt-48">
 
         {/* Crisp Vector Typography & Actions (Matching Mockup Coordinates) */}
         <div className="relative z-10 w-full px-5 sm:px-10 lg:px-14 xl:px-16 pointer-events-none">
