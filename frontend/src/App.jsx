@@ -51,10 +51,12 @@ export default function App() {
   useEffect(() => {
     // Initial catalog hydration from database
     productApi
-      .getProducts()
+      .getProducts({ limit: 100 })
       .then(() => {
         // Prune any invalid/discontinued product IDs from restored guest cart
         setCart((prev) => sanitizeCartMap(prev, (id) => Boolean(byId(id))));
+        setCatalogVersion((v) => v + 1);
+        window.dispatchEvent(new CustomEvent('slidesociety:products-updated'));
       })
       .catch((err) => console.warn('Catalog hydration notice:', err?.message));
 
