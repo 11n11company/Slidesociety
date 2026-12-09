@@ -279,7 +279,7 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
       {/* ======================================================== */}
       <div className="grid lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: THE 12 STATIONS */}
-        <div className="lg:col-span-8 space-y-8">
+        <div className="lg:col-span-8 min-w-0 space-y-8">
           {RIG_SECTIONS.map((section) => {
             const prods = stationProductsMap[section.id] || [];
             const isSkipped = !!skippedStations[section.id];
@@ -379,7 +379,7 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
                         tabIndex={0}
                         onClick={() => handleToggleProduct(section.id, p.id, section.multi)}
                         onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handleToggleProduct(section.id, p.id, section.multi); }}
-                        className={`relative cursor-pointer rounded-xl border p-3 flex flex-col justify-between transition-all select-none group min-h-[220px] ${
+                        className={`relative cursor-pointer rounded-xl border p-3 flex flex-col justify-between transition-all select-none group min-h-[220px] min-w-0 ${
                           isSelected
                             ? 'border-[#e50914] bg-[#e50914]/10 shadow-lg shadow-[#e50914]/15 ring-1 ring-[#e50914]'
                             : 'border-white/10 bg-black/40 hover:border-white/30 hover:bg-black/60'
@@ -407,7 +407,7 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
                         </div>
 
                         {/* Product Info */}
-                        <div className="flex-1 flex flex-col justify-between">
+                        <div className="flex-1 min-w-0 flex flex-col justify-between">
                           <div>
                             <h3 className="font-bold text-white text-xs leading-snug line-clamp-2 mb-1 group-hover:text-neutral-100">
                               {p.name}
@@ -444,7 +444,7 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
         {/* ======================================================== */}
         {/* RIGHT COLUMN: STICKY LIVE SPEC SHEET (Exact racesims)      */}
         {/* ======================================================== */}
-        <aside className="lg:col-span-4 sticky top-24 bg-[#111111] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-5 shadow-2xl">
+        <aside className="lg:col-span-4 min-w-0 sticky top-24 bg-[#111111] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-5 shadow-2xl">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-white/10 pb-4">
             <div className="flex items-center gap-2 font-mono text-xs font-black uppercase tracking-wider text-white">
