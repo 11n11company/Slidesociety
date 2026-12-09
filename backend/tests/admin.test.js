@@ -110,10 +110,10 @@ test('Admin RBAC HTTP: ADMIN allowed, CUSTOMER and SUPPORT strictly blocked (403
 
   // Both CUSTOMER and SUPPORT must be rejected (403) on all ADMIN-only endpoints
   for (const path of adminPaths) {
-    const custRes = await requestJson(server, 'GET', path, { cookie: `slidescoiety_session=${customerToken}` });
+    const custRes = await requestJson(server, 'GET', path, { cookie: `slidesociety_session=${customerToken}` });
     assert.equal(custRes.status, 403, `Expected 403 for CUSTOMER on ${path}`);
 
-    const suppRes = await requestJson(server, 'GET', path, { cookie: `slidescoiety_session=${supportToken}` });
+    const suppRes = await requestJson(server, 'GET', path, { cookie: `slidesociety_session=${supportToken}` });
     assert.equal(suppRes.status, 403, `Expected 403 for SUPPORT on ${path}`);
   }
 
@@ -125,7 +125,7 @@ test('Admin RBAC HTTP: ADMIN allowed, CUSTOMER and SUPPORT strictly blocked (403
   stub(prisma.order, 'findMany', async () => [], t);
 
   const adminOverview = await requestJson(server, 'GET', '/api/v1/admin/overview', {
-    cookie: `slidescoiety_session=${adminToken}`
+    cookie: `slidesociety_session=${adminToken}`
   });
   assert.equal(adminOverview.status, 200);
   assert.equal(adminOverview.body.success, true);

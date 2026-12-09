@@ -57,8 +57,8 @@ export async function renderInvoicePDFBuffer({ invoiceNumber, order, payment, us
         margin: 40,
         size: 'A4',
         info: {
-          Title: `Slidescoiety Invoice - ${invoiceNumber}`,
-          Author: 'Slidescoiety Sim Racing Store',
+          Title: `Slidesociety Invoice - ${invoiceNumber}`,
+          Author: 'Slidesociety Sim Racing Store',
           Subject: `Invoice for Order ${order.orderNumber}`
         }
       });
@@ -90,7 +90,7 @@ export async function renderInvoicePDFBuffer({ invoiceNumber, order, payment, us
       doc.rect(40, 40, 515, 60).fill('#0f0f11');
 
       doc.fillColor('#E50914').fontSize(22).font('Helvetica-Bold')
-        .text('SLIDESCOIETY', 55, 52, { characterSpacing: 1 });
+        .text('SLIDESOCIETY', 55, 52, { characterSpacing: 1 });
       doc.fillColor('#A3A3A3').fontSize(9).font('Helvetica')
         .text('SIM RACING STORE', 55, 78, { characterSpacing: 1.5 });
 
@@ -113,7 +113,7 @@ export async function renderInvoicePDFBuffer({ invoiceNumber, order, payment, us
       doc.rect(40, colTop + 14, colWidth, 1).fill('#333333');
 
       doc.fillColor('#FFFFFF').fontSize(10).font('Helvetica-Bold')
-        .text(env.SELLER_NAME || 'Slidescoiety Sim Racing Store', 40, colTop + 22);
+        .text(env.SELLER_NAME || 'Slidesociety Sim Racing Store', 40, colTop + 22);
 
       let sellerY = colTop + 36;
       doc.fillColor('#A3A3A3').fontSize(9).font('Helvetica');
@@ -285,7 +285,7 @@ export async function renderInvoicePDFBuffer({ invoiceNumber, order, payment, us
       doc.rect(40, footerY - 10, 515, 1).fill('#262626');
 
       doc.fillColor('#888888').fontSize(7.5).font('Helvetica')
-        .text('Thank you for racing with Slidescoiety! Your cockpit hardware is engineered for champion-grade rigidity.', 40, footerY, { align: 'center', width: 515 })
+        .text('Thank you for racing with Slidesociety! Your cockpit hardware is engineered for champion-grade rigidity.', 40, footerY, { align: 'center', width: 515 })
         .text(`Questions or support: ${env.SELLER_EMAIL} • http://localhost:5500`, 40, footerY + 12, { align: 'center', width: 515 })
         .text('This is a computer-generated invoice issued electronically upon verified payment capture. No physical signature required.', 40, footerY + 24, { align: 'center', width: 515 });
 

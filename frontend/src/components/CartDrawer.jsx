@@ -54,8 +54,8 @@ export default function CartDrawer({
   // React to catalog updates in real-time
   React.useEffect(() => {
     const handleUpdated = () => setCatalogTick((t) => t + 1);
-    window.addEventListener('slidescoiety:products-updated', handleUpdated);
-    return () => window.removeEventListener('slidescoiety:products-updated', handleUpdated);
+    window.addEventListener('slidesociety:products-updated', handleUpdated);
+    return () => window.removeEventListener('slidesociety:products-updated', handleUpdated);
   }, []);
 
   // Checkout Auth Pop-up State
@@ -284,7 +284,7 @@ export default function CartDrawer({
       const userEmail = activeUser?.email || accountEmail.trim();
 
       const waMessage = [
-        `🏎️ *SLIDESCOIETY — CUSTOM RIG INQUIRY*`,
+        `🏎️ *SLIDESOCIETY — CUSTOM RIG INQUIRY*`,
         `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
         `📋 *Order Ref:* #${newOrder.orderNumber}`,
         `👤 *Name:* ${recipientName.trim()}`,
@@ -302,7 +302,7 @@ export default function CartDrawer({
         `• *Total: ${fmt(total)}*`,
         customerNotes ? `\n📝 *Notes:*\n"${customerNotes.trim()}"` : '',
         `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-        `Hi Slidescoiety Team! I have created my account and registered Order #${newOrder.orderNumber}. I would like to finalize build details and delivery.`
+        `Hi Slidesociety Team! I have created my account and registered Order #${newOrder.orderNumber}. I would like to finalize build details and delivery.`
       ].filter(Boolean).join('\n');
 
       const fullWaUrl = `https://wa.me/${technicianPhone}?text=${encodeURIComponent(waMessage)}`;
@@ -756,7 +756,7 @@ export default function CartDrawer({
                 type="button"
                 onClick={() => {
                   const technicianPhone = import.meta.env.VITE_WHATSAPP_NUMBER || '917902482052';
-                  const waUrl = `https://wa.me/${technicianPhone}?text=${encodeURIComponent(`Hi Slidescoiety! Following up on Order #${placedOrder.orderNumber} to finalize build configuration and payment.`)}`;
+                  const waUrl = `https://wa.me/${technicianPhone}?text=${encodeURIComponent(`Hi Slidesociety! Following up on Order #${placedOrder.orderNumber} to finalize build configuration and payment.`)}`;
                   window.open(waUrl, '_blank');
                 }}
                 className="w-full py-4 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-black font-black text-xs uppercase tracking-wider transition-all shadow-xl shadow-[#25D366]/30 flex items-center justify-center gap-2"

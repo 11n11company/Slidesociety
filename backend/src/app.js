@@ -82,7 +82,7 @@ if (fs.existsSync(distPath) && fs.existsSync(path.join(distPath, 'index.html')))
   // Root greeting / meta when running in standalone API mode
   app.get('/', (req, res) => {
     res.json({
-      name: 'Slidescoiety Sim Racing Store Backend API',
+      name: 'Slidesociety Sim Racing Store Backend API',
       version: '1.0.0',
       documentation: '/api/health',
       endpoints: {

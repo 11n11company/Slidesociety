@@ -1,5 +1,5 @@
 /**
- * Slidescoiety Driver Authentication & Cart API Service
+ * Slidesociety Driver Authentication & Cart API Service
  * Communicates with backend using HTTP-only cookies (credentials: 'include')
  * Never stores authentication tokens in localStorage
  */

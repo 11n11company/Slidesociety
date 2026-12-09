@@ -1,5 +1,5 @@
 /**
- * Slidescoiety Product Reviews & Ratings API Service
+ * Slidesociety Product Reviews & Ratings API Service
  * Communicates with backend using HTTP-only session cookies (credentials: 'include')
  */
 

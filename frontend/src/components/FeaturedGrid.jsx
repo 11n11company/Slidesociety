@@ -94,11 +94,11 @@ export default function FeaturedGrid({
       }).catch(() => {});
     };
 
-    window.addEventListener('slidescoiety:products-updated', handleProductsUpdated);
+    window.addEventListener('slidesociety:products-updated', handleProductsUpdated);
 
     return () => {
       isCancelled = true;
-      window.removeEventListener('slidescoiety:products-updated', handleProductsUpdated);
+      window.removeEventListener('slidesociety:products-updated', handleProductsUpdated);
     };
   }, [selectedCategory, debouncedSearch, minPrice, maxPrice, sortBy]);
 

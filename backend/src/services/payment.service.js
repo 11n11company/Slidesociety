@@ -119,7 +119,7 @@ export async function createPaymentOrder({ userId, orderId }) {
     if (razorpayClient.qrCode && typeof razorpayClient.qrCode.create === 'function') {
       qrCodeData = await razorpayClient.qrCode.create({
         type: 'upi_qr',
-        name: `Slidescoiety - ${order.orderNumber}`,
+        name: `Slidesociety - ${order.orderNumber}`,
         usage: 'single_use',
         fixed_amount: true,
         payment_amount: amountPaise,

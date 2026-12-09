@@ -306,7 +306,7 @@ test('Phase 6I E2E 4: WhatsApp checkout handoff, URL encoding, failure cart rete
 
   // Verify cart cleared
   assert.equal(await page.locator('header button').filter({ hasText: /^0$/ }).count(), 1, 'Cart badge must clear to 0');
-  assert.equal(await page.evaluate(() => localStorage.getItem('slidescoiety_guest_cart_v1')), null);
+  assert.equal(await page.evaluate(() => localStorage.getItem('slidesociety_guest_cart_v1')), null);
 
   await context.close();
 });

@@ -165,7 +165,7 @@ test('Auth HTTP: logout clears cookie, expired JWT is rejected, RBAC restricts a
     { expiresIn: -10 }
   );
   const expRes = await requestJson(server, 'GET', '/api/v1/auth/me', {
-    cookie: `slidescoiety_session=${expiredToken}`
+    cookie: `slidesociety_session=${expiredToken}`
   });
   assert.equal(expRes.status, 401);
   assert.equal(expRes.body.error.code, 'SESSION_EXPIRED');
@@ -174,7 +174,7 @@ test('Auth HTTP: logout clears cookie, expired JWT is rejected, RBAC restricts a
   const logoutRes = await requestJson(server, 'POST', '/api/v1/auth/logout');
   assert.equal(logoutRes.status, 200);
   const setCookie = (logoutRes.headers['set-cookie'] || []).join(';');
-  assert.ok(setCookie.includes('slidescoiety_session='));
+  assert.ok(setCookie.includes('slidesociety_session='));
 
   // Customer vs Admin access control
   stub(prisma.user, 'findUnique', async ({ where }) => {
@@ -187,7 +187,7 @@ test('Auth HTTP: logout clears cookie, expired JWT is rejected, RBAC restricts a
   const adminToken = makeToken(admin);
 
   const custBlocked = await requestJson(server, 'GET', '/api/v1/admin/customers', {
-    cookie: `slidescoiety_session=${customerToken}`
+    cookie: `slidesociety_session=${customerToken}`
   });
   assert.equal(custBlocked.status, 403);
 
@@ -195,7 +195,7 @@ test('Auth HTTP: logout clears cookie, expired JWT is rejected, RBAC restricts a
   stub(prisma.user, 'findMany', async () => [{ ...customer, _count: { orders: 0 }, orders: [] }], t);
 
   const adminAllowed = await requestJson(server, 'GET', '/api/v1/admin/customers', {
-    cookie: `slidescoiety_session=${adminToken}`
+    cookie: `slidesociety_session=${adminToken}`
   });
   assert.equal(adminAllowed.status, 200);
 });
@@ -213,8 +213,8 @@ test('Auth HTTP (Production mode): preserves 401/409 auth error messages and sup
 
   const adminUser = {
     id: 'admin-prod-1',
-    email: 'admin@slidescoiety.com',
-    fullName: 'Slidescoiety Admin',
+    email: 'admin@slidesociety.com',
+    fullName: 'Slidesociety Admin',
     passwordHash: bcrypt2bHash,
     role: 'ADMIN',
     isVerified: true,
@@ -235,7 +235,7 @@ test('Auth HTTP (Production mode): preserves 401/409 auth error messages and sup
   // 1. Invalid password in production mode -> 401 INVALID_CREDENTIALS with clear message (NOT 'Internal server error')
   const badLogin = await requestJson(server, 'POST', '/api/v1/auth/login', {
     headers: { Origin: 'http://localhost:5500' },
-    body: { email: 'admin@slidescoiety.com', password: 'WrongPassword!' }
+    body: { email: 'admin@slidesociety.com', password: 'WrongPassword!' }
   });
   assert.equal(badLogin.status, 401);
   assert.equal(badLogin.body.success, false);
@@ -245,7 +245,7 @@ test('Auth HTTP (Production mode): preserves 401/409 auth error messages and sup
   // 2. Duplicate registration in production mode -> 409 EMAIL_ALREADY_EXISTS (NOT 'Internal server error')
   const dupReg = await requestJson(server, 'POST', '/api/v1/auth/register', {
     headers: { Origin: 'http://localhost:5500' },
-    body: { fullName: 'Admin Dup', email: 'admin@slidescoiety.com', password: 'Password123' }
+    body: { fullName: 'Admin Dup', email: 'admin@slidesociety.com', password: 'Password123' }
   });
   assert.equal(dupReg.status, 409);
   assert.equal(dupReg.body.error.code, 'EMAIL_ALREADY_EXISTS');
@@ -254,11 +254,11 @@ test('Auth HTTP (Production mode): preserves 401/409 auth error messages and sup
   // 3. Valid ADMIN login with $2b$12$ hash -> 200 and session cookie
   const okAdmin = await requestJson(server, 'POST', '/api/v1/auth/login', {
     headers: { Origin: 'http://localhost:5500' },
-    body: { email: 'admin@slidescoiety.com', password: 'AdminProd#2026' }
+    body: { email: 'admin@slidesociety.com', password: 'AdminProd#2026' }
   });
   assert.equal(okAdmin.status, 200);
   assert.equal(okAdmin.body.success, true);
   assert.equal(okAdmin.body.data.user.role, 'ADMIN');
   const setCookie = (okAdmin.headers['set-cookie'] || []).join(';');
-  assert.ok(setCookie.includes('slidescoiety_session='));
+  assert.ok(setCookie.includes('slidesociety_session='));
 });

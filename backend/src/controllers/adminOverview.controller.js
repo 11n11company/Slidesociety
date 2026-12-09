@@ -10,7 +10,7 @@ export async function getOverview(req, res, next) {
 
     return res.status(200).json({
       success: true,
-      message: 'Access granted to Slidescoiety Administration Console.',
+      message: 'Access granted to Slidesociety Administration Console.',
       data: {
         adminUser: req.user.email,
         role: req.user.role,

@@ -87,8 +87,8 @@ export default function AccountModal({
   // React to catalog updates in real-time
   useEffect(() => {
     const handleUpdated = () => setCatalogTick((t) => t + 1);
-    window.addEventListener('slidescoiety:products-updated', handleUpdated);
-    return () => window.removeEventListener('slidescoiety:products-updated', handleUpdated);
+    window.addEventListener('slidesociety:products-updated', handleUpdated);
+    return () => window.removeEventListener('slidesociety:products-updated', handleUpdated);
   }, []);
 
   // Status Badge Mapper
@@ -184,7 +184,7 @@ export default function AccountModal({
       stages.push({
         key: 'RETURN_TO_SENDER',
         label: 'Returned to Sender',
-        desc: 'Consignment returning to Slidescoiety central depot',
+        desc: 'Consignment returning to Slidesociety central depot',
         isDone: true,
         isCurrent: true,
         timestamp: historyMap['RETURN_TO_SENDER'] || data.shipment.updatedAt
@@ -800,7 +800,7 @@ export default function AccountModal({
                         </div>
                       </div>
                       <a
-                        href={`https://wa.me/${import.meta.env.VITE_WHATSAPP_NUMBER || '917902482052'}?text=${encodeURIComponent(`Hi Slidescoiety! Checking status of my custom build enquiry #${selectedOrder.orderNumber} (${selectedOrder.user?.fullName || ''}).`)}`}
+                        href={`https://wa.me/${import.meta.env.VITE_WHATSAPP_NUMBER || '917902482052'}?text=${encodeURIComponent(`Hi Slidesociety! Checking status of my custom build enquiry #${selectedOrder.orderNumber} (${selectedOrder.user?.fullName || ''}).`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20ba59] text-black text-xs font-bold transition-all shadow-md shadow-[#25D366]/30 flex items-center gap-1.5 shrink-0"
@@ -1386,7 +1386,7 @@ export default function AccountModal({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="driver@slidescoiety.com"
+                    placeholder="driver@slidesociety.com"
                     className="w-full bg-black/60 border border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e50914]"
                   />
                 </div>
@@ -1465,7 +1465,7 @@ export default function AccountModal({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="driver@slidescoiety.com"
+                    placeholder="driver@slidesociety.com"
                     className="w-full bg-black/60 border border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e50914]"
                   />
                 </div>
@@ -1531,7 +1531,7 @@ export default function AccountModal({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="driver@slidescoiety.com"
+                    placeholder="driver@slidesociety.com"
                     className="w-full bg-black/60 border border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e50914]"
                   />
                 </div>
@@ -1655,7 +1655,7 @@ export default function AccountModal({
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="driver@slidescoiety.com"
+                    placeholder="driver@slidesociety.com"
                     className="w-full bg-black/60 border border-white/15 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e50914]"
                   />
                 </div>

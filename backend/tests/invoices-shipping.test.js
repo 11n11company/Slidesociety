@@ -124,7 +124,7 @@ test('Invoices: enforces ownership and download authorization (owner + ADMIN all
   }, t);
 
   const dlForbidden = await requestJson(server, 'GET', '/api/v1/invoices/inv-owned/download', {
-    cookie: `slidescoiety_session=${makeToken(otherCustomer)}`
+    cookie: `slidesociety_session=${makeToken(otherCustomer)}`
   });
   assert.equal(dlForbidden.status, 403);
 });

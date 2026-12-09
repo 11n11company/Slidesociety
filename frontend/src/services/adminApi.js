@@ -1,5 +1,5 @@
 /**
- * Slidescoiety Admin API Service
+ * Slidesociety Admin API Service
  * Centralized interface for Phase 3D.1 Admin Backend APIs.
  * Uses HTTP-only cookie session authentication (credentials: 'include').
  */

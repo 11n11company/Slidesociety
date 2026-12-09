@@ -35,7 +35,7 @@ export default function Hero({ onBuildClick, onWatchSetupClick, onShowToast }) {
           <source srcSet="/hero-backdrop-ultra-hd.webp?v=6" type="image/webp" />
           <img
             src="/hero-backdrop-ultra-hd.jpg?v=6"
-            alt="P1-X Sim Racing Cockpit - Slidescoiety"
+            alt="P1-X Sim Racing Cockpit - Slidesociety"
             loading="eager"
             fetchPriority="high"
             decoding="async"

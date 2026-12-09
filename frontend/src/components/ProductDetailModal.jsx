@@ -65,8 +65,8 @@ export default function ProductDetailModal({
         setLiveProduct((prev) => ({ ...prev, ...e.detail }));
       }
     };
-    window.addEventListener('slidescoiety:products-updated', handleProductUpdated);
-    return () => window.removeEventListener('slidescoiety:products-updated', handleProductUpdated);
+    window.addEventListener('slidesociety:products-updated', handleProductUpdated);
+    return () => window.removeEventListener('slidesociety:products-updated', handleProductUpdated);
   }, [productId]);
 
   const product = liveProduct || (productId ? byId(productId) : null);

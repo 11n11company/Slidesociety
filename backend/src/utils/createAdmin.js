@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * ============================================================================
- * Slidescoiety Sim Racing Store — Initial Admin Provisioning Utility
+ * Slidesociety Sim Racing Store — Initial Admin Provisioning Utility
  * ============================================================================
  * Usage:
- *   node src/utils/createAdmin.js --email admin@slidescoiety.com --name "Lead Admin" --password "YourStrongPassword123"
+ *   node src/utils/createAdmin.js --email admin@slidesociety.com --name "Lead Admin" --password "YourStrongPassword123"
  *
  * Or via environment variables:
- *   ADMIN_EMAIL=admin@slidescoiety.com ADMIN_NAME="Lead Admin" ADMIN_PASSWORD="..." node src/utils/createAdmin.js
+ *   ADMIN_EMAIL=admin@slidesociety.com ADMIN_NAME="Lead Admin" ADMIN_PASSWORD="..." node src/utils/createAdmin.js
  *
  * Security:
  * - Credentials are never hardcoded.
@@ -32,7 +32,7 @@ function parseArgs() {
   }
   return {
     email: params.email || process.env.ADMIN_EMAIL,
-    name: params.name || process.env.ADMIN_NAME || 'Slidescoiety Administrator',
+    name: params.name || process.env.ADMIN_NAME || 'Slidesociety Administrator',
     password: params.password || process.env.ADMIN_PASSWORD,
     role: (params.role || 'ADMIN').toUpperCase()
   };

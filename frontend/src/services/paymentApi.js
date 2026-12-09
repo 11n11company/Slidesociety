@@ -1,5 +1,5 @@
 /**
- * Slidescoiety Razorpay Payment API Client
+ * Slidesociety Razorpay Payment API Client
  * Manages order payment initialization, cryptographic signature verification,
  * and dynamic Razorpay Checkout SDK injection.
  */

@@ -1,5 +1,5 @@
 /**
- * Slidescoiety Customer Wishlist API Service
+ * Slidesociety Customer Wishlist API Service
  * Communicates with backend using HTTP-only session cookies (credentials: 'include')
  */
 

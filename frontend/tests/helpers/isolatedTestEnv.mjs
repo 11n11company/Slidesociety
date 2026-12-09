@@ -178,7 +178,7 @@ export async function seedIsolatedTestData(prisma, invoiceStorageDir) {
   fs.mkdirSync(invoiceStorageDir, { recursive: true });
   const custPdfFilename = 'INV-TEST-1001.pdf';
   const custPdfPath = path.join(invoiceStorageDir, custPdfFilename);
-  const custPdfContent = `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n% Slidescoiety Invoice INV-TEST-1001 Order SLIDE-TEST-1001\n%%EOF\n`;
+  const custPdfContent = `%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n% Slidesociety Invoice INV-TEST-1001 Order SLIDE-TEST-1001\n%%EOF\n`;
   fs.writeFileSync(custPdfPath, custPdfContent, 'utf8');
 
   const custInvoice = await prisma.invoice.create({
@@ -317,7 +317,7 @@ function proxyRequest(req, res, backendPort) {
 
 export async function startIsolatedTestEnvironment() {
   const testDbUrl = getIsolatedTestDatabaseUrl();
-  const invoiceStorageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slidescoiety-test-invoices-'));
+  const invoiceStorageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'slidesociety-test-invoices-'));
   const prisma = new PrismaClient({ datasources: { db: { url: testDbUrl } } });
 
   const seed = await seedIsolatedTestData(prisma, invoiceStorageDir);

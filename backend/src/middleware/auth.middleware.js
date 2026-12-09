@@ -17,8 +17,8 @@ export async function authenticateCustomer(req, res, next) {
     let token = null;
 
     // 1. Check HTTP-only cookie first (primary browser auth)
-    if (req.cookies && req.cookies.slidescoiety_session) {
-      token = req.cookies.slidescoiety_session;
+    if (req.cookies && req.cookies.slidesociety_session) {
+      token = req.cookies.slidesociety_session;
     } 
     // 2. Check Authorization Bearer header (for API / CLI client testing)
     else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
@@ -38,7 +38,7 @@ export async function authenticateCustomer(req, res, next) {
     const decoded = verifySessionToken(token);
     if (!decoded || !decoded.id) {
       // Clear invalid cookie if present
-      res.clearCookie('slidescoiety_session', CLEAR_COOKIE_OPTIONS);
+      res.clearCookie('slidesociety_session', CLEAR_COOKIE_OPTIONS);
       return res.status(401).json({
         success: false,
         error: {
@@ -64,7 +64,7 @@ export async function authenticateCustomer(req, res, next) {
     });
 
     if (!user) {
-      res.clearCookie('slidescoiety_session', CLEAR_COOKIE_OPTIONS);
+      res.clearCookie('slidesociety_session', CLEAR_COOKIE_OPTIONS);
       return res.status(401).json({
         success: false,
         error: {
@@ -96,8 +96,8 @@ export async function optionalAuthenticateCustomer(req, res, next) {
   try {
     let token = null;
 
-    if (req.cookies && req.cookies.slidescoiety_session) {
-      token = req.cookies.slidescoiety_session;
+    if (req.cookies && req.cookies.slidesociety_session) {
+      token = req.cookies.slidesociety_session;
     } else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
       token = req.headers.authorization.split(' ')[1];
     }
@@ -173,8 +173,8 @@ export function requireRole(...allowedRoles) {
 export async function optionalCustomer(req, res, next) {
   try {
     let token = null;
-    if (req.cookies && req.cookies.slidescoiety_session) {
-      token = req.cookies.slidescoiety_session;
+    if (req.cookies && req.cookies.slidesociety_session) {
+      token = req.cookies.slidesociety_session;
     } else if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
       token = req.headers.authorization.split(' ')[1];
     }

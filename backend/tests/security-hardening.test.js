@@ -17,8 +17,8 @@ test('CSRF Protection: blocks cross-origin and missing-origin cookie mutations; 
 
   const custToken = makeToken(users.customer);
   const adminToken = makeToken(users.admin);
-  const custCookie = `slidescoiety_session=${custToken}`;
-  const adminCookie = `slidescoiety_session=${adminToken}`;
+  const custCookie = `slidesociety_session=${custToken}`;
+  const adminCookie = `slidesociety_session=${adminToken}`;
 
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));

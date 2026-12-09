@@ -57,7 +57,7 @@ export default function AdminLogin({ onLoginSuccess, onNavigate }) {
           <div className="flex items-center gap-2 mb-1">
             <span className="w-2 h-2 rounded-full bg-[#e50914]" />
             <h2 className="font-bold text-2xl text-slate-900 tracking-tight uppercase">
-              SLIDESCOIETY
+              SLIDESOCIETY
             </h2>
           </div>
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
@@ -89,7 +89,7 @@ export default function AdminLogin({ onLoginSuccess, onNavigate }) {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@slidescoiety.com"
+                placeholder="admin@slidesociety.com"
                 className="w-full bg-slate-50 border border-slate-300 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#e50914] transition-colors"
                 autoComplete="email"
               />

@@ -243,7 +243,7 @@ export default function AdminProducts({ currentUser }) {
       if (savedProduct) {
         updateSingleLiveProduct(savedProduct);
         window.dispatchEvent(
-          new CustomEvent('slidescoiety:products-updated', { detail: savedProduct })
+          new CustomEvent('slidesociety:products-updated', { detail: savedProduct })
         );
       }
 
@@ -268,7 +268,7 @@ export default function AdminProducts({ currentUser }) {
       
       // Notify active storefront views
       window.dispatchEvent(
-        new CustomEvent('slidescoiety:products-updated', {
+        new CustomEvent('slidesociety:products-updated', {
           detail: { id: productToDelete.id, isAvailable: false }
         })
       );

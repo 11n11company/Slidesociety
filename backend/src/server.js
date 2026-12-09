@@ -5,7 +5,7 @@ import { logger } from './utils/logger.js';
 import { expireStaleReservations } from './services/inventoryReservation.service.js';
 
 async function startServer() {
-  logger.info(`Starting Slidescoiety Backend in [${env.NODE_ENV}] mode...`);
+  logger.info(`Starting Slidesociety Backend in [${env.NODE_ENV}] mode...`);
 
   // Validate critical environment variables
   validateEnv();
@@ -15,7 +15,7 @@ async function startServer() {
 
   const server = app.listen(env.PORT, () => {
     logger.info(`========================================================`);
-    logger.info(`Slidescoiety Backend API Server is running!`);
+    logger.info(`Slidesociety Backend API Server is running!`);
     logger.info(`URL: http://localhost:${env.PORT}`);
     logger.info(`Health Check: http://localhost:${env.PORT}/api/health`);
     logger.info(`Products API: http://localhost:${env.PORT}/api/v1/products`);

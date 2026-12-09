@@ -6,7 +6,7 @@ export function getHealth(req, res) {
 
   return ApiResponse.success(res, {
     status: 'UP',
-    service: 'slidescoiety-backend',
+    service: 'slidesociety-backend',
     version: '1.0.0',
     uptime: Math.floor(process.uptime()),
     database: {
@@ -15,6 +15,6 @@ export function getHealth(req, res) {
       status: dbStatus ? 'HEALTHY' : 'OFFLINE_FALLBACK'
     },
     environment: process.env.NODE_ENV || 'development'
-  }, 'Slidescoiety Backend Service is healthy and operational');
+  }, 'Slidesociety Backend Service is healthy and operational');
 }
 

@@ -51,7 +51,7 @@ async function syncToFrontend() {
   }
 
   // Update src/data/products.js with the EXACT products from PostgreSQL
-  const fileContent = `// Slidescoiety Product Catalog & Configurator Data
+  const fileContent = `// Slidesociety Product Catalog & Configurator Data
 
 export const categories = [
   'All',

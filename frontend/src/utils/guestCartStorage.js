@@ -1,4 +1,4 @@
-export const GUEST_CART_STORAGE_KEY = 'slidescoiety_guest_cart_v1';
+export const GUEST_CART_STORAGE_KEY = 'slidesociety_guest_cart_v1';
 
 const BLOCKED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 

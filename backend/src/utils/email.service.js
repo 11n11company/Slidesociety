@@ -28,15 +28,15 @@ if (env.EMAIL_HOST && env.EMAIL_USER && env.EMAIL_PASS) {
 export async function sendVerificationEmail({ to, fullName, verificationToken }) {
   const verifyUrl = `${env.FRONTEND_URL}/#verify-email?token=${verificationToken}&email=${encodeURIComponent(to)}`;
 
-  const subject = 'Verify your Slidescoiety Driver Account';
+  const subject = 'Verify your Slidesociety Driver Account';
   const html = `
     <div style="font-family: Arial, sans-serif; background-color: #080002; color: #f5f6f2; padding: 40px; border-radius: 12px; max-width: 600px; margin: auto;">
-      <h1 style="color: #e50914; margin-bottom: 8px; text-transform: uppercase;">SLIDESCOIETY</h1>
+      <h1 style="color: #e50914; margin-bottom: 8px; text-transform: uppercase;">SLIDESOCIETY</h1>
       <p style="font-size: 14px; color: #a3a3a3; margin-top: 0;">SIM RACING STORE</p>
       <hr style="border: none; border-top: 1px solid #262626; margin: 24px 0;" />
       <h2 style="color: #ffffff;">Welcome to the Grid, ${fullName}!</h2>
       <p style="color: #d4d4d4; font-size: 14px; line-height: 1.6;">
-        Thank you for creating your Slidescoiety Driver Account. To verify your email address and activate your account, click the button below:
+        Thank you for creating your Slidesociety Driver Account. To verify your email address and activate your account, click the button below:
       </p>
       <div style="text-align: center; margin: 32px 0;">
         <a href="${verifyUrl}" style="background-color: #e50914; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 9999px; font-weight: bold; font-size: 14px; display: inline-block;">
@@ -49,7 +49,7 @@ export async function sendVerificationEmail({ to, fullName, verificationToken })
         <code style="background-color: #171717; color: #e50914; padding: 4px 8px; border-radius: 4px; font-size: 14px; display: inline-block; margin-top: 6px;">${verificationToken}</code>
       </p>
       <p style="color: #737373; font-size: 11px; margin-top: 24px;">
-        If you did not register for Slidescoiety, please disregard this email.
+        If you did not register for Slidesociety, please disregard this email.
       </p>
     </div>
   `;
@@ -88,15 +88,15 @@ export async function sendVerificationEmail({ to, fullName, verificationToken })
 export async function sendPasswordResetEmail({ to, fullName, resetToken }) {
   const resetUrl = `${env.FRONTEND_URL}/#reset-password?token=${resetToken}&email=${encodeURIComponent(to)}`;
 
-  const subject = 'Slidescoiety Driver Account Password Reset Request';
+  const subject = 'Slidesociety Driver Account Password Reset Request';
   const html = `
     <div style="font-family: Arial, sans-serif; background-color: #080002; color: #f5f6f2; padding: 40px; border-radius: 12px; max-width: 600px; margin: auto;">
-      <h1 style="color: #e50914; margin-bottom: 8px; text-transform: uppercase;">SLIDESCOIETY</h1>
+      <h1 style="color: #e50914; margin-bottom: 8px; text-transform: uppercase;">SLIDESOCIETY</h1>
       <p style="font-size: 14px; color: #a3a3a3; margin-top: 0;">SIM RACING STORE</p>
       <hr style="border: none; border-top: 1px solid #262626; margin: 24px 0;" />
       <h2 style="color: #ffffff;">Password Reset Request</h2>
       <p style="color: #d4d4d4; font-size: 14px; line-height: 1.6;">
-        We received a request to reset the password for your Slidescoiety driver account (${to}). This link is valid for 1 hour.
+        We received a request to reset the password for your Slidesociety driver account (${to}). This link is valid for 1 hour.
       </p>
       <div style="text-align: center; margin: 32px 0;">
         <a href="${resetUrl}" style="background-color: #e50914; color: #ffffff; text-decoration: none; padding: 14px 28px; border-radius: 9999px; font-weight: bold; font-size: 14px; display: inline-block;">
@@ -146,7 +146,7 @@ export async function sendPasswordResetEmail({ to, fullName, resetToken }) {
  * Send Customer Order Invoice with PDF Attachment
  */
 export async function sendInvoiceEmail({ to, customerName, orderNumber, invoiceNumber, totalAmount, pdfBuffer }) {
-  const subject = 'Your Slidescoiety Order Invoice';
+  const subject = 'Your Slidesociety Order Invoice';
   const formattedAmount = new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
@@ -155,7 +155,7 @@ export async function sendInvoiceEmail({ to, customerName, orderNumber, invoiceN
 
   const html = `
     <div style="font-family: Arial, sans-serif; background-color: #080002; color: #f5f6f2; padding: 40px; border-radius: 12px; max-width: 600px; margin: auto;">
-      <h1 style="color: #e50914; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">SLIDESCOIETY</h1>
+      <h1 style="color: #e50914; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">SLIDESOCIETY</h1>
       <p style="font-size: 14px; color: #a3a3a3; margin-top: 0; text-transform: uppercase;">Sim Racing Store</p>
       <hr style="border: none; border-top: 1px solid #262626; margin: 24px 0;" />
       
@@ -164,7 +164,7 @@ export async function sendInvoiceEmail({ to, customerName, orderNumber, invoiceN
         Dear <strong>${customerName || 'Driver'}</strong>,
       </p>
       <p style="color: #d4d4d4; font-size: 14px; line-height: 1.6;">
-        Thank you for your order with Slidescoiety. Your payment has been successfully captured and verified.
+        Thank you for your order with Slidesociety. Your payment has been successfully captured and verified.
         Your official order invoice <strong>${invoiceNumber}</strong> is attached to this email as a PDF.
       </p>
 
@@ -200,7 +200,7 @@ export async function sendInvoiceEmail({ to, customerName, orderNumber, invoiceN
         <a href="mailto:${env.SELLER_EMAIL}" style="color: #e50914; text-decoration: none;">${env.SELLER_EMAIL}</a>.
       </p>
       <p style="color: #525252; font-size: 11px; margin-top: 12px;">
-        Slidescoiety Sim Racing Store &bull; Professional Cockpits &bull; Build / Race / Upgrade
+        Slidesociety Sim Racing Store &bull; Professional Cockpits &bull; Build / Race / Upgrade
       </p>
     </div>
   `;
@@ -241,8 +241,8 @@ export async function sendInvoiceEmail({ to, customerName, orderNumber, invoiceN
  * Send Admin Notification for New Paid Order
  */
 export async function sendAdminOrderNotification({ order, payment, invoice }) {
-  const adminRecipient = env.ADMIN_NOTIFICATION_EMAIL || 'orders@slidescoiety.com';
-  const subject = 'New Paid Order — Slidescoiety';
+  const adminRecipient = env.ADMIN_NOTIFICATION_EMAIL || 'orders@slidesociety.com';
+  const subject = 'New Paid Order — Slidesociety';
 
   const formattedAmount = new Intl.NumberFormat('en-IN', {
     style: 'currency',
@@ -307,7 +307,7 @@ export async function sendAdminOrderNotification({ order, payment, invoice }) {
       </table>
 
       <p style="color: #666666; font-size: 11px; margin: 0;">
-        Slidescoiety Internal Admin Dispatch Notification &bull; Sensitive customer data protected
+        Slidesociety Internal Admin Dispatch Notification &bull; Sensitive customer data protected
       </p>
     </div>
   `;
@@ -347,38 +347,38 @@ export async function sendShippingNotificationEmail({ to, customerName, order, s
     return { sent: false, error: 'NO_RECIPIENT' };
   }
 
-  let subject = `Slidescoiety Shipping Update — Order ${order.orderNumber}`;
+  let subject = `Slidesociety Shipping Update — Order ${order.orderNumber}`;
   let headline = 'Shipment Status Update';
   let badgeColor = '#3b82f6';
   let statusText = shipment.status.replace(/_/g, ' ');
 
   switch (eventType) {
     case 'SHIPPED':
-      subject = `Dispatched: Slidescoiety Order [${order.orderNumber}] is on the way`;
+      subject = `Dispatched: Slidesociety Order [${order.orderNumber}] is on the way`;
       headline = 'Hardware In Motion: Your Rig Has Dispatched';
       badgeColor = '#06b6d4';
       statusText = 'DISPATCHED';
       break;
     case 'OUT_FOR_DELIVERY':
-      subject = `Out for Delivery: Slidescoiety Order [${order.orderNumber}]`;
+      subject = `Out for Delivery: Slidesociety Order [${order.orderNumber}]`;
       headline = 'Approaching Final Sector: Out for Delivery Today';
       badgeColor = '#0284c7';
       statusText = 'OUT FOR DELIVERY';
       break;
     case 'DELIVERED':
-      subject = `Delivered: Slidescoiety Order [${order.orderNumber}]`;
+      subject = `Delivered: Slidesociety Order [${order.orderNumber}]`;
       headline = 'P1 Finish: Hardware Successfully Delivered';
       badgeColor = '#10b981';
       statusText = 'DELIVERED';
       break;
     case 'DELIVERY_FAILED':
-      subject = `Delivery Exception Notice: Slidescoiety Order [${order.orderNumber}]`;
+      subject = `Delivery Exception Notice: Slidesociety Order [${order.orderNumber}]`;
       headline = 'Delivery Attempt Exception';
       badgeColor = '#e11d48';
       statusText = 'DELIVERY FAILED';
       break;
     case 'RETURN_TO_SENDER':
-      subject = `Shipment Return Notice: Slidescoiety Order [${order.orderNumber}]`;
+      subject = `Shipment Return Notice: Slidesociety Order [${order.orderNumber}]`;
       headline = 'Shipment Returning to Depot';
       badgeColor = '#f59e0b';
       statusText = 'RETURN TO SENDER';
@@ -391,7 +391,7 @@ export async function sendShippingNotificationEmail({ to, customerName, order, s
 
   const html = `
     <div style="font-family: Arial, sans-serif; background-color: #080002; color: #f5f6f2; padding: 40px; border-radius: 12px; max-width: 600px; margin: auto;">
-      <h1 style="color: #e50914; margin-bottom: 4px; text-transform: uppercase; font-size: 24px; letter-spacing: 1px;">SLIDESCOIETY</h1>
+      <h1 style="color: #e50914; margin-bottom: 4px; text-transform: uppercase; font-size: 24px; letter-spacing: 1px;">SLIDESOCIETY</h1>
       <p style="font-size: 13px; color: #a3a3a3; margin-top: 0; text-transform: uppercase; letter-spacing: 2px;">PREMIUM SIM RACING STORE</p>
       <hr style="border: none; border-top: 1px solid #262626; margin: 20px 0;" />
       
@@ -401,7 +401,7 @@ export async function sendShippingNotificationEmail({ to, customerName, order, s
 
       <h2 style="color: #ffffff; margin-top: 0; font-size: 20px;">${headline}</h2>
       <p style="color: #d4d4d4; font-size: 14px; line-height: 1.6;">
-        Hello <strong>${customerName || 'Driver'}</strong>, here is the latest logistics update for your Slidescoiety order <strong>${order.orderNumber}</strong>.
+        Hello <strong>${customerName || 'Driver'}</strong>, here is the latest logistics update for your Slidesociety order <strong>${order.orderNumber}</strong>.
       </p>
 
       <div style="background-color: #121212; border: 1px solid #262626; border-radius: 8px; padding: 20px; margin: 24px 0;">
@@ -449,7 +449,7 @@ export async function sendShippingNotificationEmail({ to, customerName, order, s
         <a href="mailto:${env.SELLER_EMAIL}" style="color: #e50914; text-decoration: none;">${env.SELLER_EMAIL}</a>.
       </p>
       <p style="color: #525252; font-size: 11px; margin-top: 12px;">
-        Slidescoiety Sim Racing Store &bull; Professional Cockpits &bull; Build / Race / Upgrade
+        Slidesociety Sim Racing Store &bull; Professional Cockpits &bull; Build / Race / Upgrade
       </p>
     </div>
   `;
@@ -493,7 +493,7 @@ export async function sendReviewModerationEmail({ to, customerName, productName,
 
   const html = `
     <div style="font-family: Arial, sans-serif; background-color: #080002; color: #f5f6f2; padding: 40px; border-radius: 12px; max-width: 600px; margin: auto;">
-      <h1 style="color: #e50914; margin-bottom: 8px; text-transform: uppercase;">SLIDESCOIETY</h1>
+      <h1 style="color: #e50914; margin-bottom: 8px; text-transform: uppercase;">SLIDESOCIETY</h1>
       <p style="font-size: 14px; color: #a3a3a3; margin-top: 0;">SIM RACING STORE</p>
       <hr style="border: none; border-top: 1px solid #262626; margin: 24px 0;" />
       <h2 style="color: #ffffff;">Hello ${customerName || 'Driver'},</h2>
@@ -503,7 +503,7 @@ export async function sendReviewModerationEmail({ to, customerName, productName,
       </p>
       ${moderationNote ? `<p style="background: #171717; padding: 12px; border-radius: 8px; font-size: 13px; color: #a3a3a3;"><strong>Note:</strong> ${moderationNote}</p>` : ''}
       <p style="color: #737373; font-size: 12px; margin-top: 24px;">
-        Thank you for contributing your genuine driver feedback to the Slidescoiety racing community.
+        Thank you for contributing your genuine driver feedback to the Slidesociety racing community.
       </p>
     </div>
   `;

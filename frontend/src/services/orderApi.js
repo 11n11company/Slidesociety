@@ -1,5 +1,5 @@
 /**
- * Slidescoiety Order Management API Service
+ * Slidesociety Order Management API Service
  * Handles customer order placement, order history retrieval, single order details, and order cancellation.
  * Authenticates via HTTP-only session cookies (credentials: 'include').
  */

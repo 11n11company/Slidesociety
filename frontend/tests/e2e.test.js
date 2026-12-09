@@ -32,7 +32,7 @@ test('E2E Customer Storefront: Homepage, Browsing, Detail Modal, RigBuilder & Re
 
   await page.goto(BASE_URL, { waitUntil: 'networkidle' });
   const title = await page.title();
-  assert.match(title, /Slidescoiety/i);
+  assert.match(title, /Slidesociety/i);
 
   // Navigate to Shop & verify full-scroll catalog images (all 67 images load cleanly)
   await page.locator('header button').filter({ hasText: /^Shop$/i }).first().click();
@@ -328,7 +328,7 @@ test('E2E Guest Cart Persistence: add, reload, update qty, reload, and merge on 
   await page.waitForTimeout(600);
 
   assert.ok(mergedPayload && Object.keys(mergedPayload.items).length === 1, 'Guest cart must merge with no duplicate entries');
-  const guestStorageAfterMerge = await page.evaluate(() => localStorage.getItem('slidescoiety_guest_cart_v1'));
+  const guestStorageAfterMerge = await page.evaluate(() => localStorage.getItem('slidesociety_guest_cart_v1'));
   assert.equal(guestStorageAfterMerge, null, 'Guest localStorage cart must be cleared after merge');
 
   await context.close();

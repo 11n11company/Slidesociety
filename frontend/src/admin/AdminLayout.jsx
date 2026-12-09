@@ -52,7 +52,7 @@ export default function AdminLayout({
         <div className="flex items-center gap-2.5">
           <span className="w-2.5 h-2.5 rounded-full bg-[#e50914] animate-pulse" />
           <span className="font-bold text-base tracking-tight text-slate-900">
-            SLIDESCOIETY <span className="text-[#e50914] text-xs font-semibold ml-1">Admin</span>
+            SLIDESOCIETY <span className="text-[#e50914] text-xs font-semibold ml-1">Admin</span>
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -95,7 +95,7 @@ export default function AdminLayout({
               <span className="w-2.5 h-2.5 rounded-full bg-[#e50914] shadow-md shadow-[#e50914]/40" />
               <div>
                 <h1 className="font-bold text-lg tracking-tight uppercase text-slate-900 leading-none">
-                  SLIDESCOIETY
+                  SLIDESOCIETY
                 </h1>
                 <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mt-1">
                   Management Console
@@ -156,7 +156,7 @@ export default function AdminLayout({
                 </span>
               </div>
               <p className="text-xs text-slate-500 truncate">
-                {currentUser?.email || 'admin@slidescoiety.com'}
+                {currentUser?.email || 'admin@slidesociety.com'}
               </p>
             </div>
             <span className="px-2 py-0.5 rounded-full text-xs font-semibold uppercase shrink-0 border bg-emerald-50 text-emerald-700 border-emerald-200">

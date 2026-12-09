@@ -17,9 +17,9 @@ export const env = {
   LOG_FORMAT: process.env.LOG_FORMAT || 'dev',
 
   // Authentication & Security
-  JWT_SECRET: process.env.JWT_SECRET || 'dev_insecure_jwt_secret_must_change_in_production_slidescoiety_2026',
+  JWT_SECRET: process.env.JWT_SECRET || 'dev_insecure_jwt_secret_must_change_in_production_slidesociety_2026',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
-  COOKIE_SECRET: process.env.COOKIE_SECRET || 'dev_cookie_secret_slidescoiety_2026',
+  COOKIE_SECRET: process.env.COOKIE_SECRET || 'dev_cookie_secret_slidesociety_2026',
 
   // Transactional Email Service
   EMAIL_HOST: process.env.EMAIL_HOST || null,
@@ -27,13 +27,13 @@ export const env = {
   EMAIL_SECURE: process.env.EMAIL_SECURE === 'true',
   EMAIL_USER: process.env.EMAIL_USER || null,
   EMAIL_PASS: process.env.EMAIL_PASSWORD || process.env.EMAIL_PASS || null,
-  EMAIL_FROM: process.env.EMAIL_FROM || 'Slidescoiety Sim Racing Store <support@slidescoiety.com>',
-  ADMIN_NOTIFICATION_EMAIL: process.env.ADMIN_NOTIFICATION_EMAIL || 'orders@slidescoiety.com',
+  EMAIL_FROM: process.env.EMAIL_FROM || 'Slidesociety Sim Racing Store <support@slidesociety.com>',
+  ADMIN_NOTIFICATION_EMAIL: process.env.ADMIN_NOTIFICATION_EMAIL || 'orders@slidesociety.com',
 
   // Seller & Business Information (Controlled Settings)
-  SELLER_NAME: process.env.SELLER_NAME || 'Slidescoiety Sim Racing Store',
+  SELLER_NAME: process.env.SELLER_NAME || 'Slidesociety Sim Racing Store',
   SELLER_TAGLINE: 'Professional Sim Racing Cockpits & Hardware',
-  SELLER_EMAIL: process.env.SELLER_EMAIL || 'support@slidescoiety.com',
+  SELLER_EMAIL: process.env.SELLER_EMAIL || 'support@slidesociety.com',
   SELLER_PHONE: process.env.SELLER_PHONE || '+91 98765 43210',
   SELLER_ADDRESS: process.env.SELLER_ADDRESS || null,
   SELLER_GSTIN: process.env.SELLER_GSTIN || null,

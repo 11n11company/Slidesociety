@@ -197,7 +197,7 @@ test('Orders HTTP: customer history endpoint requires auth and returns customer 
   stub(prisma.order, 'findMany', async () => [{ id: 'ord-1', userId: customer.id, totalAmount: 30000, taxAmount: 0 }], t);
 
   const ok = await requestJson(server, 'GET', '/api/v1/orders', {
-    cookie: `slidescoiety_session=${makeToken(customer)}`
+    cookie: `slidesociety_session=${makeToken(customer)}`
   });
   assert.equal(ok.status, 200);
   assert.equal(ok.body.data.orders[0].taxAmount, 0);

@@ -78,7 +78,7 @@ export function csrfProtection(req, res, next) {
     return next();
   }
 
-  const hasSessionCookie = Boolean(req.cookies && req.cookies.slidescoiety_session);
+  const hasSessionCookie = Boolean(req.cookies && req.cookies.slidesociety_session);
   const rawOrigin = req.headers.origin;
   const refererOrigin = extractOriginFromReferer(req.headers.referer);
   const candidateOrigin = rawOrigin || refererOrigin;

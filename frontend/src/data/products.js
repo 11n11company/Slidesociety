@@ -1,4 +1,4 @@
-// Slidescoiety Product Catalog & Configurator Data
+// Slidesociety Product Catalog & Configurator Data
 
 export const categories = [
   'All',

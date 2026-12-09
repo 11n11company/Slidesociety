@@ -397,7 +397,7 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
     const invoiceUrl = `${baseUrl}/api/v1/invoices/${selectedOrder.invoice.id}/download`;
 
     const message = [
-      `🏎️ *SLIDESCOIETY SIM RACING — OFFICIAL TAX INVOICE*`,
+      `🏎️ *SLIDESOCIETY SIM RACING — OFFICIAL TAX INVOICE*`,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
       `📋 *Order Reference:* #${selectedOrder.orderNumber}`,
       `🧾 *Invoice Number:* ${selectedOrder.invoice.invoiceNumber}`,
@@ -408,7 +408,7 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
       `📥 *DOWNLOAD OFFICIAL TAX INVOICE (PDF):*`,
       invoiceUrl,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
-      `Thank you for choosing Slidescoiety! Your sim racing cockpit is officially queued for preparation and dispatch.`
+      `Thank you for choosing Slidesociety! Your sim racing cockpit is officially queued for preparation and dispatch.`
     ].join('\n');
 
     window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`, '_blank');

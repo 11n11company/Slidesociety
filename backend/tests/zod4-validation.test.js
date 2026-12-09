@@ -156,7 +156,7 @@ test('Zod 4 Middleware & Controllers: validateRequest and HTTP controllers retur
   const users = makeUsers();
   stub(prisma.user, 'findUnique', async ({ where }) => (where?.id === users.admin.id ? users.admin : null), t);
   const adminToken = makeToken(users.admin);
-  const adminCookie = `slidescoiety_session=${adminToken}`;
+  const adminCookie = `slidesociety_session=${adminToken}`;
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());

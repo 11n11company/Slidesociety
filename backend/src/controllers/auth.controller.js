@@ -10,7 +10,7 @@ import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 
 // Secure cookie configuration (sameSite: 'none' + secure in production for Vercel <-> Railway cross-origin auth)
-const SESSION_COOKIE_NAME = 'slidescoiety_session';
+const SESSION_COOKIE_NAME = 'slidesociety_session';
 const isProd = env.NODE_ENV === 'production';
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -55,7 +55,7 @@ export async function register(req, res, next) {
 
     return res.status(201).json({
       success: true,
-      message: 'Account created successfully! Welcome to Slidescoiety.',
+      message: 'Account created successfully! Welcome to Slidesociety.',
       data: {
         user,
         emailResult: env.NODE_ENV === 'development' ? emailResult : undefined

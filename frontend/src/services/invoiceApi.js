@@ -1,5 +1,5 @@
 /**
- * Slidescoiety Invoice API Service
+ * Slidesociety Invoice API Service
  * Handles customer invoice metadata retrieval, direct PDF download streaming,
  * and email resend requests. Authenticates via HTTP-only session cookies.
  */

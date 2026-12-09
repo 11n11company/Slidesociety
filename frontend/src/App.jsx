@@ -67,8 +67,8 @@ export default function App() {
       setCatalogVersion((v) => v + 1);
     };
 
-    window.addEventListener('slidescoiety:products-updated', handleCatalogUpdate);
-    return () => window.removeEventListener('slidescoiety:products-updated', handleCatalogUpdate);
+    window.addEventListener('slidesociety:products-updated', handleCatalogUpdate);
+    return () => window.removeEventListener('slidesociety:products-updated', handleCatalogUpdate);
   }, []);
 
   // Persist unauthenticated guest cart in localStorage

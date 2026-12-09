@@ -32,8 +32,8 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
   // React to catalog updates in real-time
   useEffect(() => {
     const handleUpdated = () => setCatalogTick((t) => t + 1);
-    window.addEventListener('slidescoiety:products-updated', handleUpdated);
-    return () => window.removeEventListener('slidescoiety:products-updated', handleUpdated);
+    window.addEventListener('slidesociety:products-updated', handleUpdated);
+    return () => window.removeEventListener('slidesociety:products-updated', handleUpdated);
   }, []);
 
   // Get all live products from memory/API
@@ -164,7 +164,7 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
       .join('\n');
 
     const message = [
-      `🏎️ *SLIDESCOIETY SIM RIG SPEC SHEET*`,
+      `🏎️ *SLIDESOCIETY SIM RIG SPEC SHEET*`,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
       `📋 *Build Ref:* ${buildRef}`,
       `🏷️ *Configuration:* ${buildName.toUpperCase()}`,
@@ -177,7 +177,7 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
       `• Express Freight: Included for builds over ₹50,000`,
       `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
       `💬 *Inquiry Message:*`,
-      `Hi Slidescoiety Engineering Team! I have configured this custom sim setup (${buildName}) on the interactive builder. I would like to consult regarding wheelbase direct-drive torque compatibility, pedal load-cell mounting, lead times, and scheduling build dispatch.`
+      `Hi Slidesociety Engineering Team! I have configured this custom sim setup (${buildName}) on the interactive builder. I would like to consult regarding wheelbase direct-drive torque compatibility, pedal load-cell mounting, lead times, and scheduling build dispatch.`
     ].join('\n');
 
     const waUrl = `https://wa.me/${technicianPhone}?text=${encodeURIComponent(message)}`;
@@ -188,7 +188,7 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
   // Download plain text configuration
   const handleExportText = () => {
     const text = [
-      `SLIDESCOIETY COCKPIT CONFIGURATION: ${buildName}`,
+      `SLIDESOCIETY COCKPIT CONFIGURATION: ${buildName}`,
       `Build Reference: ${buildRef}`,
       `Generated: ${new Date().toLocaleDateString('en-IN')}`,
       '------------------------------------------------',
@@ -197,7 +197,7 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
       `ESTIMATED BUILD TOTAL: ${fmt(total)}`,
       '',
       'Taxes Included · Verified 100% Direct Drive Compatible.',
-      'Slidescoiety Sim Racing — Precision Engineering.'
+      'Slidesociety Sim Racing — Precision Engineering.'
     ].join('\n');
 
     const blob = new Blob([text], { type: 'text/plain' });
@@ -217,7 +217,7 @@ export default function RigBuilder({ onAddToCart, onShowToast }) {
       {/* ======================================================== */}
       <div className="mb-10 pb-8 border-b border-white/10">
         <p className="font-mono text-xs text-neutral-400 font-bold uppercase tracking-widest mb-2 flex items-center gap-1.5">
-          <span>SLIDESCOIETY</span>
+          <span>SLIDESOCIETY</span>
           <span className="text-[#e50914] font-black">///</span>
           <span>CONFIGURATOR</span>
         </p>

@@ -327,7 +327,7 @@ test('Order & Admin HTTP security enforcement', async (t) => {
 
   const customerUser = {
     id: '11111111-1111-1111-1111-111111111111',
-    email: 'driver@slidescoiety.com',
+    email: 'driver@slidesociety.com',
     fullName: 'Driver One',
     role: 'CUSTOMER',
     isVerified: true,
@@ -339,7 +339,7 @@ test('Order & Admin HTTP security enforcement', async (t) => {
   const adminUser = {
     ...customerUser,
     id: '22222222-2222-2222-2222-222222222222',
-    email: 'admin@slidescoiety.com',
+    email: 'admin@slidesociety.com',
     role: 'ADMIN'
   };
 
@@ -349,7 +349,7 @@ test('Order & Admin HTTP security enforcement', async (t) => {
   // 1. Unauthenticated order creation is rejected (401)
   const unauthRes = await requestJson(server, 'POST', '/api/v1/orders', {
     body: {
-      customerEmail: 'victim@slidescoiety.com',
+      customerEmail: 'victim@slidesociety.com',
       items: [{ productId: 'prod-1', quantity: 1 }],
       shippingAddress: {
         recipientName: 'Attacker',
@@ -372,10 +372,10 @@ test('Order & Admin HTTP security enforcement', async (t) => {
 
   // 2. Customer cannot spoof another customer's email (403)
   const spoofEmailRes = await requestJson(server, 'POST', '/api/v1/orders', {
-    cookie: `slidescoiety_session=${customerToken}`,
+    cookie: `slidesociety_session=${customerToken}`,
     headers: { Origin: 'http://localhost:5500' },
     body: {
-      customerEmail: 'other@slidescoiety.com',
+      customerEmail: 'other@slidesociety.com',
       items: [{ productId: 'prod-1', quantity: 1 }],
       shippingAddress: {
         recipientName: 'Driver One',
@@ -392,7 +392,7 @@ test('Order & Admin HTTP security enforcement', async (t) => {
 
   // 3. Request-body userId/customerId cannot override session identity (403)
   const spoofIdRes = await requestJson(server, 'POST', '/api/v1/orders', {
-    cookie: `slidescoiety_session=${customerToken}`,
+    cookie: `slidesociety_session=${customerToken}`,
     headers: { Origin: 'http://localhost:5500' },
     body: {
       userId: adminUser.id,
@@ -413,7 +413,7 @@ test('Order & Admin HTTP security enforcement', async (t) => {
 
   // 4. Customer cannot access Admin Overview (403)
   const custAdminRes = await requestJson(server, 'GET', '/api/v1/admin/overview', {
-    cookie: `slidescoiety_session=${customerToken}`
+    cookie: `slidesociety_session=${customerToken}`
   });
   assert.equal(custAdminRes.status, 403);
 
@@ -425,7 +425,7 @@ test('Order & Admin HTTP security enforcement', async (t) => {
   stub(prisma.order, 'findMany', async () => [], t);
 
   const adminRes = await requestJson(server, 'GET', '/api/v1/admin/overview', {
-    cookie: `slidescoiety_session=${adminToken}`
+    cookie: `slidesociety_session=${adminToken}`
   });
   assert.equal(adminRes.status, 200);
   assert.equal(adminRes.body.success, true);
@@ -451,7 +451,7 @@ test('Order & Admin HTTP security enforcement', async (t) => {
   }, t);
 
   const authOrderRes = await requestJson(server, 'POST', '/api/v1/orders', {
-    cookie: `slidescoiety_session=${customerToken}`,
+    cookie: `slidesociety_session=${customerToken}`,
     headers: { Origin: 'http://localhost:5500' },
     body: {
       customerEmail: customerUser.email,
