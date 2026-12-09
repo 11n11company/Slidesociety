@@ -60,21 +60,13 @@ export default function Navbar({
           type="button"
           onClick={() => onNavigate('home')}
           className="shrink-0 flex items-center py-1 transition-opacity hover:opacity-90 focus:outline-none"
-          aria-label="Slidesociety Sim Racing Store"
+          aria-label="SlideSociety Sim Racing Store"
         >
           <img
-            src="/slidescoiety-s-mark.png"
-            alt=""
-            className="h-7 sm:h-8 w-auto object-contain mr-2.5"
+            src="/slidesociety-logo.png"
+            alt="SlideSociety"
+            className="h-7 sm:h-8 w-auto object-contain"
           />
-          <span className="flex flex-col text-left leading-none">
-            <span className="text-white font-display font-extrabold text-base sm:text-lg tracking-tight">
-              Slidesociety
-            </span>
-            <span className="text-white/75 text-[8px] sm:text-[9px] font-semibold tracking-[0.26em] uppercase mt-0.5">
-              SIM RACING STORE
-            </span>
-          </span>
         </button>
 
         {/* Center Desktop Navigation */}

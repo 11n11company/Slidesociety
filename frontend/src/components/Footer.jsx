@@ -5,21 +5,11 @@ export default function Footer({ onNavigate }) {
     <footer className="border-t border-white/[0.08] bg-[#070001] mt-20">
       <div className="max-w-[1480px] mx-auto px-4 sm:px-8 lg:px-12 py-12 flex flex-wrap justify-between items-center gap-6">
         <div>
-          <div className="flex items-center mb-2">
-            <img
-              src="/slidescoiety-s-mark.png"
-              alt=""
-              className="h-7 w-auto object-contain mr-2.5"
-            />
-            <div className="flex flex-col text-left leading-none">
-              <span className="text-white font-display font-extrabold text-base tracking-tight">
-                Slidesociety
-              </span>
-              <span className="text-white/75 text-[8px] font-semibold tracking-[0.26em] uppercase mt-0.5">
-                SIM RACING STORE
-              </span>
-            </div>
-          </div>
+          <img
+            src="/slidesociety-logo.png"
+            alt="SlideSociety"
+            className="h-7 sm:h-8 w-auto object-contain mb-2"
+          />
           <p className="text-neutral-500 text-xs font-mono">
             SLIDESOCIETY // SIM RACING STORE &bull; DEMO HARDWARE COLLECTION
           </p>

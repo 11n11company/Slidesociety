@@ -49,11 +49,13 @@ export default function AdminLayout({
       {/* MOBILE HEADER                                            */}
       {/* ======================================================== */}
       <div className="lg:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200 sticky top-0 z-40">
-        <div className="flex items-center gap-2.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#e50914] animate-pulse" />
-          <span className="font-bold text-base tracking-tight text-slate-900">
-            SLIDESOCIETY <span className="text-[#e50914] text-xs font-semibold ml-1">Admin</span>
-          </span>
+        <div className="flex items-center gap-2">
+          <img
+            src="/slidesociety-logo-dark.png"
+            alt="SlideSociety"
+            className="h-5 w-auto object-contain"
+          />
+          <span className="text-[#e50914] text-xs font-semibold">Admin</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide border bg-emerald-50 text-emerald-700 border-emerald-200">
@@ -91,16 +93,15 @@ export default function AdminLayout({
         {/* Brand Header */}
         <div className="p-5 border-b border-slate-200">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#e50914] shadow-md shadow-[#e50914]/40" />
-              <div>
-                <h1 className="font-bold text-lg tracking-tight uppercase text-slate-900 leading-none">
-                  SLIDESOCIETY
-                </h1>
-                <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mt-1">
-                  Management Console
-                </span>
-              </div>
+            <div>
+              <img
+                src="/slidesociety-logo-dark.png"
+                alt="SlideSociety"
+                className="h-6 w-auto object-contain"
+              />
+              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mt-1.5">
+                Management Console
+              </span>
             </div>
             <button
               type="button"

@@ -54,12 +54,11 @@ export default function AdminLogin({ onLoginSuccess, onNavigate }) {
           <div className="w-12 h-12 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center text-[#e50914] mb-3">
             <Lock className="w-6 h-6" />
           </div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="w-2 h-2 rounded-full bg-[#e50914]" />
-            <h2 className="font-bold text-2xl text-slate-900 tracking-tight uppercase">
-              SLIDESOCIETY
-            </h2>
-          </div>
+          <img
+            src="/slidesociety-logo-dark.png"
+            alt="SlideSociety"
+            className="h-7 w-auto object-contain mb-2"
+          />
           <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
             MANAGEMENT CONSOLE
           </span>
