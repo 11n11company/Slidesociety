@@ -44,7 +44,7 @@ export default function Hero({ onBuildClick, onWatchSetupClick, onShowToast }) {
               transform: 'translateZ(0)',
               backfaceVisibility: 'hidden'
             }}
-            className="w-full h-full object-cover object-bottom sm:object-[center_12%] pointer-events-none"
+            className="w-full h-full object-cover object-bottom sm:object-center pointer-events-none"
           />
         </picture>
         {/* Subtle mobile top readability gradient for navbar clearance */}
@@ -54,7 +54,7 @@ export default function Hero({ onBuildClick, onWatchSetupClick, onShowToast }) {
       </div>
 
       {/* Responsive Content Container */}
-      <div className="relative z-10 w-full max-w-[1920px] mx-auto h-[84vh] min-h-[560px] max-h-[660px] sm:h-[85vh] sm:max-h-[760px] lg:max-h-[840px] xl:max-h-[890px] sm:min-h-[520px] flex items-start pt-36 sm:pt-32 md:pt-36 lg:pt-40 xl:pt-44">
+      <div className="relative z-10 w-full max-w-[1920px] mx-auto h-[100dvh] min-h-[560px] flex items-start pt-40 sm:pt-36 md:pt-40 lg:pt-44 xl:pt-48">
 
         {/* Crisp Vector Typography & Actions (Matching Mockup Coordinates) */}
         <div className="relative z-10 w-full px-5 sm:px-10 lg:px-14 xl:px-16 pointer-events-none">
