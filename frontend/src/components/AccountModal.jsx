@@ -685,40 +685,25 @@ export default function AccountModal({
           {/* ======================================================== */}
           {mode === 'profile' && currentUser && (
             <div className="space-y-4">
-              <div className="p-4 rounded-2xl bg-black/50 border border-white/10 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#e50914]/20 border border-[#e50914]/40 flex items-center justify-center text-[#e50914]">
-                      <User className="w-5 h-5" />
+              <div className="p-4 rounded-2xl bg-black/50 border border-white/10">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-white font-semibold text-xs uppercase shrink-0">
+                      {(currentUser.fullName || 'U')
+                        .trim()
+                        .split(/\s+/)
+                        .slice(0, 2)
+                        .map((n) => n[0])
+                        .join('')}
                     </div>
-                    <div>
-                      <h4 className="font-bold text-sm text-white">{currentUser.fullName}</h4>
-                      <p className="text-[11px] font-mono text-neutral-400">{currentUser.email}</p>
+                    <div className="min-w-0">
+                      <h4 className="font-bold text-sm text-white truncate">{currentUser.fullName}</h4>
+                      <p className="text-[11px] font-mono text-neutral-400 truncate">{currentUser.email}</p>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-neutral-300 border border-white/10">
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-neutral-300 border border-white/10 shrink-0">
                     {currentUser.role}
                   </span>
-                </div>
-
-                <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
-                  <span className="text-neutral-400">Status:</span>
-                  {currentUser.isVerified ? (
-                    <span className="inline-flex items-center gap-1 text-emerald-400 font-medium">
-                      <ShieldCheck className="w-3.5 h-3.5" /> Verified
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode('verify');
-                        setError('');
-                      }}
-                      className="text-[#e50914] hover:underline font-medium text-xs flex items-center gap-1"
-                    >
-                      Pending Verification (Verify Now)
-                    </button>
-                  )}
                 </div>
               </div>
 
