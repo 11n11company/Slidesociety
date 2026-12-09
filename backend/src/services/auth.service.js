@@ -11,6 +11,14 @@ import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/email.se
 import { logger } from '../utils/logger.js';
 
 // Input Validation Schemas
+function createAuthError(message, statusCode, code) {
+  const error = new Error(message);
+  error.statusCode = statusCode;
+  error.code = code;
+  error.isOperational = true;
+  return error;
+}
+
 export const registerSchema = z.object({
   fullName: z.string().trim().min(2, 'Full name must be at least 2 characters').max(100),
   email: z.string().trim().email('Invalid email address format').toLowerCase(),
@@ -61,10 +69,11 @@ export async function registerCustomer(input) {
   });
 
   if (existing) {
-    const error = new Error('An account with this email address already exists.');
-    error.statusCode = 409;
-    error.code = 'EMAIL_ALREADY_EXISTS';
-    throw error;
+    throw createAuthError(
+      'An account with this email address already exists.',
+      409,
+      'EMAIL_ALREADY_EXISTS'
+    );
   }
 
   // Hash password
@@ -127,10 +136,11 @@ export async function loginCustomer(input) {
   const isMatch = await comparePassword(validated.password, user ? user.passwordHash : dummyHash);
 
   if (!user || !isMatch) {
-    const error = new Error('Invalid email or password. Please verify your credentials.');
-    error.statusCode = 401;
-    error.code = 'INVALID_CREDENTIALS';
-    throw error;
+    throw createAuthError(
+      'Invalid email or password. Please verify your credentials.',
+      401,
+      'INVALID_CREDENTIALS'
+    );
   }
 
   // Record login timestamp
@@ -178,17 +188,19 @@ export async function verifyEmailAddress(input) {
   }
 
   if (!user) {
-    const error = new Error('Invalid or expired email verification token.');
-    error.statusCode = 400;
-    error.code = 'INVALID_VERIFICATION_TOKEN';
-    throw error;
+    throw createAuthError(
+      'Invalid or expired email verification token.',
+      400,
+      'INVALID_VERIFICATION_TOKEN'
+    );
   }
 
   if (user.verificationTokenExpires && user.verificationTokenExpires < new Date()) {
-    const error = new Error('This verification token has expired. Please request a new one.');
-    error.statusCode = 400;
-    error.code = 'TOKEN_EXPIRED';
-    throw error;
+    throw createAuthError(
+      'This verification token has expired. Please request a new one.',
+      400,
+      'TOKEN_EXPIRED'
+    );
   }
 
   // Mark verified & clear token
@@ -266,10 +278,11 @@ export async function resetPasswordWithToken(input) {
   });
 
   if (!user) {
-    const error = new Error('Invalid or expired password reset token.');
-    error.statusCode = 400;
-    error.code = 'INVALID_RESET_TOKEN';
-    throw error;
+    throw createAuthError(
+      'Invalid or expired password reset token.',
+      400,
+      'INVALID_RESET_TOKEN'
+    );
   }
 
   if (user.resetPasswordExpires && user.resetPasswordExpires < new Date()) {
@@ -278,10 +291,11 @@ export async function resetPasswordWithToken(input) {
       where: { id: user.id },
       data: { resetPasswordToken: null, resetPasswordExpires: null }
     });
-    const error = new Error('This password reset link has expired. Please request a new one.');
-    error.statusCode = 400;
-    error.code = 'RESET_TOKEN_EXPIRED';
-    throw error;
+    throw createAuthError(
+      'This password reset link has expired. Please request a new one.',
+      400,
+      'RESET_TOKEN_EXPIRED'
+    );
   }
 
   // Hash new password
@@ -335,10 +349,7 @@ export async function getUserProfile(userId) {
   });
 
   if (!user) {
-    const error = new Error('User account not found.');
-    error.statusCode = 404;
-    error.code = 'USER_NOT_FOUND';
-    throw error;
+    throw createAuthError('User account not found.', 404, 'USER_NOT_FOUND');
   }
 
   return user;

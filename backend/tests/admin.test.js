@@ -118,7 +118,7 @@ test('Admin RBAC HTTP: ADMIN allowed, CUSTOMER and SUPPORT strictly blocked (403
   }
 
   // Stub DB reads for ADMIN dashboard overview -> 200
-  stub(prisma.order, 'aggregate', async () => ({ _sum: { totalAmount: 100000 } }), t);
+  stub(prisma.payment, 'aggregate', async () => ({ _sum: { amount: 100000 } }), t);
   stub(prisma.order, 'count', async () => 2, t);
   stub(prisma.user, 'count', async () => 5, t);
   stub(prisma.product, 'count', async () => 65, t);

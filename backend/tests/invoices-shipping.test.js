@@ -79,6 +79,8 @@ test('Invoices: generates no-GST invoice for new orders and preserves historical
   }), t);
 
   stub(prisma.invoice, 'findFirst', async () => null, t);
+  stub(prisma.invoice, 'count', async () => 0, t);
+  stub(prisma.invoice, 'findUnique', async () => null, t);
   stub(prisma.invoice, 'create', async ({ data }) => {
     savedInvoiceData = data;
     return { id: 'inv-1', ...data };

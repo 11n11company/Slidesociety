@@ -19,6 +19,29 @@ const COOKIE_OPTIONS = {
   maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
 };
 
+function handleAuthControllerError(err, res, next, zodFallbackMessage) {
+  if (err.name === 'ZodError') {
+    return res.status(400).json({
+      success: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: err.issues[0]?.message || zodFallbackMessage,
+        details: err.issues
+      }
+    });
+  }
+  if (err.statusCode) {
+    return res.status(err.statusCode).json({
+      success: false,
+      error: {
+        code: err.code || 'AUTH_ERROR',
+        message: err.message
+      }
+    });
+  }
+  return next(err);
+}
+
 /**
  * Register Customer Controller
  * POST /api/v1/auth/register
@@ -39,17 +62,7 @@ export async function register(req, res, next) {
       }
     });
   } catch (err) {
-    if (err.name === 'ZodError') {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: err.issues[0]?.message || 'Invalid input data',
-          details: err.issues
-        }
-      });
-    }
-    next(err);
+    return handleAuthControllerError(err, res, next, 'Invalid input data');
   }
 }
 
@@ -72,17 +85,7 @@ export async function login(req, res, next) {
       }
     });
   } catch (err) {
-    if (err.name === 'ZodError') {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: err.issues[0]?.message || 'Invalid credentials format',
-          details: err.issues
-        }
-      });
-    }
-    next(err);
+    return handleAuthControllerError(err, res, next, 'Invalid credentials format');
   }
 }
 
@@ -119,17 +122,7 @@ export async function verifyEmail(req, res, next) {
       }
     });
   } catch (err) {
-    if (err.name === 'ZodError') {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: err.issues[0]?.message || 'Invalid token format',
-          details: err.issues
-        }
-      });
-    }
-    next(err);
+    return handleAuthControllerError(err, res, next, 'Invalid token format');
   }
 }
 
@@ -146,17 +139,7 @@ export async function forgotPassword(req, res, next) {
       message: result.message
     });
   } catch (err) {
-    if (err.name === 'ZodError') {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: err.issues[0]?.message || 'Invalid email address',
-          details: err.issues
-        }
-      });
-    }
-    next(err);
+    return handleAuthControllerError(err, res, next, 'Invalid email address');
   }
 }
 
@@ -173,17 +156,7 @@ export async function resetPassword(req, res, next) {
       message: result.message
     });
   } catch (err) {
-    if (err.name === 'ZodError') {
-      return res.status(400).json({
-        success: false,
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: err.issues[0]?.message || 'Invalid password format',
-          details: err.issues
-        }
-      });
-    }
-    next(err);
+    return handleAuthControllerError(err, res, next, 'Invalid password format');
   }
 }
 
@@ -202,7 +175,7 @@ export async function getMe(req, res, next) {
       }
     });
   } catch (err) {
-    next(err);
+    return handleAuthControllerError(err, res, next, 'Invalid user request');
   }
 }
 

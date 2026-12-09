@@ -199,3 +199,66 @@ test('Auth HTTP: logout clears cookie, expired JWT is rejected, RBAC restricts a
   });
   assert.equal(adminAllowed.status, 200);
 });
+
+test('Auth HTTP (Production mode): preserves 401/409 auth error messages and supports ADMIN $2b$12$ login', async (t) => {
+  const prevEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'production';
+  t.after(() => {
+    process.env.NODE_ENV = prevEnv;
+  });
+
+  const { default: http } = await import('node:http');
+  const rawHash = await hashPassword('AdminProd#2026');
+  const bcrypt2bHash = `$2b$${rawHash.slice(4)}`;
+
+  const adminUser = {
+    id: 'admin-prod-1',
+    email: 'admin@slidescoiety.com',
+    fullName: 'Slidescoiety Admin',
+    passwordHash: bcrypt2bHash,
+    role: 'ADMIN',
+    isVerified: true,
+    phone: null,
+    createdAt: new Date()
+  };
+
+  stub(prisma.user, 'findUnique', async ({ where }) => {
+    if (where?.email === adminUser.email) return adminUser;
+    return null;
+  }, t);
+  stub(prisma.user, 'update', async () => adminUser, t);
+
+  const server = http.createServer(app);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+
+  // 1. Invalid password in production mode -> 401 INVALID_CREDENTIALS with clear message (NOT 'Internal server error')
+  const badLogin = await requestJson(server, 'POST', '/api/v1/auth/login', {
+    headers: { Origin: 'http://localhost:5500' },
+    body: { email: 'admin@slidescoiety.com', password: 'WrongPassword!' }
+  });
+  assert.equal(badLogin.status, 401);
+  assert.equal(badLogin.body.success, false);
+  assert.equal(badLogin.body.error.code, 'INVALID_CREDENTIALS');
+  assert.equal(badLogin.body.error.message, 'Invalid email or password. Please verify your credentials.');
+
+  // 2. Duplicate registration in production mode -> 409 EMAIL_ALREADY_EXISTS (NOT 'Internal server error')
+  const dupReg = await requestJson(server, 'POST', '/api/v1/auth/register', {
+    headers: { Origin: 'http://localhost:5500' },
+    body: { fullName: 'Admin Dup', email: 'admin@slidescoiety.com', password: 'Password123' }
+  });
+  assert.equal(dupReg.status, 409);
+  assert.equal(dupReg.body.error.code, 'EMAIL_ALREADY_EXISTS');
+  assert.notEqual(dupReg.body.error.message, 'Internal server error');
+
+  // 3. Valid ADMIN login with $2b$12$ hash -> 200 and session cookie
+  const okAdmin = await requestJson(server, 'POST', '/api/v1/auth/login', {
+    headers: { Origin: 'http://localhost:5500' },
+    body: { email: 'admin@slidescoiety.com', password: 'AdminProd#2026' }
+  });
+  assert.equal(okAdmin.status, 200);
+  assert.equal(okAdmin.body.success, true);
+  assert.equal(okAdmin.body.data.user.role, 'ADMIN');
+  const setCookie = (okAdmin.headers['set-cookie'] || []).join(';');
+  assert.ok(setCookie.includes('slidescoiety_session='));
+});

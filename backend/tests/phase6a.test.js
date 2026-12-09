@@ -418,7 +418,7 @@ test('Order & Admin HTTP security enforcement', async (t) => {
   assert.equal(custAdminRes.status, 403);
 
   // 5. Authorized Admin can access Admin Overview (200)
-  stub(prisma.order, 'aggregate', async () => ({ _sum: { totalAmount: 0 } }), t);
+  stub(prisma.payment, 'aggregate', async () => ({ _sum: { amount: 0 } }), t);
   stub(prisma.order, 'count', async () => 0, t);
   stub(prisma.user, 'count', async () => 0, t);
   stub(prisma.product, 'count', async () => 0, t);

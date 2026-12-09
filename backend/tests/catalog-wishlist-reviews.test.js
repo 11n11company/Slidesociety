@@ -79,7 +79,7 @@ test('Wishlist: add, duplicate prevention, remove, and guest-to-account merge', 
 
 test('Reviews: verified purchase eligibility, review creation, ownership check, and admin moderation', async (t) => {
   // 1. User without delivered/paid purchase is ineligible
-  stub(prisma.productReview, 'findFirst', async () => null, t);
+  stub(prisma.productReview, 'findUnique', async () => null, t);
   stub(prisma.order, 'findFirst', async () => null, t);
 
   const noPurch = await checkReviewEligibility('u-no-order', 'prod-1');
