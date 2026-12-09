@@ -130,24 +130,24 @@ export default function AdminInvoices({ currentUser }) {
 
       {/* Notifications */}
       {actionSuccess && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between font-medium">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div className="px-4 py-3 rounded-lg bg-white border border-slate-200 border-l-4 border-l-emerald-600 text-slate-800 text-xs flex items-center justify-between font-medium shadow-sm">
+          <div className="flex items-center gap-2.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{actionSuccess}</span>
           </div>
-          <button type="button" onClick={() => setActionSuccess('')} className="text-emerald-700 hover:text-emerald-900">
+          <button type="button" onClick={() => setActionSuccess('')} className="text-slate-400 hover:text-slate-600">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-center justify-between font-medium">
-          <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
+        <div className="px-4 py-3 rounded-lg bg-white border border-slate-200 border-l-4 border-l-rose-600 text-slate-800 text-xs flex items-center justify-between font-medium shadow-sm">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
             <span>{error}</span>
           </div>
-          <button type="button" onClick={() => setError('')} className="text-rose-700 hover:text-rose-900">
+          <button type="button" onClick={() => setError('')} className="text-slate-400 hover:text-slate-600">
             <X className="w-4 h-4" />
           </button>
         </div>

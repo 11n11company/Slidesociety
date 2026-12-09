@@ -830,8 +830,8 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
 
                   {/* Feedback alerts */}
                   {statusSuccess && (
-                    <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2 font-medium">
-                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <div className="px-4 py-3 rounded-lg bg-white border border-slate-200 border-l-4 border-l-emerald-600 text-slate-800 text-xs flex items-center gap-2.5 font-medium shadow-sm">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                       <span>{statusSuccess}</span>
                     </div>
                   )}
