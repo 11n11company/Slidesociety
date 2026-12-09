@@ -11,6 +11,7 @@ import apiRoutes from './routes/index.js';
 import { notFoundHandler } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { csrfProtection, isOriginAllowed } from './middleware/csrf.middleware.js';
+import { realtimeMutationMiddleware } from './utils/realtime.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -66,8 +67,8 @@ app.use(
 );
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// 5. CSRF Origin/Referer Protection & API Routes
-app.use('/api', csrfProtection, apiRoutes);
+// 5. Realtime Broadcast, CSRF Origin/Referer Protection & API Routes
+app.use('/api', realtimeMutationMiddleware, csrfProtection, apiRoutes);
 
 // 6. Serve static production frontend if built, otherwise API root greeting
 if (fs.existsSync(distPath) && fs.existsSync(path.join(distPath, 'index.html'))) {

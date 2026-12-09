@@ -3,6 +3,7 @@ import { env, validateEnv } from './config/env.js';
 import { checkDatabaseConnection, prisma } from './config/db.js';
 import { logger } from './utils/logger.js';
 import { expireStaleReservations } from './services/inventoryReservation.service.js';
+import { attachWebSocketServer, broadcastRealtime } from './utils/realtime.js';
 
 async function startServer() {
   logger.info(`Starting Slidesociety Backend in [${env.NODE_ENV}] mode...`);
@@ -24,12 +25,15 @@ async function startServer() {
     logger.info(`========================================================`);
   });
 
+  attachWebSocketServer(server);
+
   // Background Job: Expire Stale Stock Reservations
   const cleanupTimer = setInterval(async () => {
     try {
       const expiredCount = await expireStaleReservations();
       if (expiredCount > 0) {
         logger.info(`Automated cleanup: Released ${expiredCount} expired stock reservation(s).`);
+        broadcastRealtime('products:updated', { reason: 'reservation_expired' });
       }
     } catch (err) {
       logger.error(`Automated reservation cleanup error: ${err.message}`);

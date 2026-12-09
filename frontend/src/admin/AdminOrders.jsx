@@ -176,6 +176,12 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
   };
 
   useEffect(() => {
+    const handleLiveOrders = () => loadOrders(pagination.page || 1);
+    window.addEventListener('slidesociety:orders-updated', handleLiveOrders);
+    return () => window.removeEventListener('slidesociety:orders-updated', handleLiveOrders);
+  }, [pagination.page, statusFilter, search]);
+
+  useEffect(() => {
     loadOrders(1);
   }, [statusFilter]);
 

@@ -12,6 +12,7 @@ import { products, byId, updateSingleLiveProduct } from './data/products';
 import { authApi } from './services/authApi';
 import { wishlistApi } from './services/wishlistApi';
 import { productApi } from './services/productApi';
+import { initRealtimeClient } from './services/realtimeClient';
 import {
   loadGuestCart,
   saveGuestCart,
@@ -61,16 +62,25 @@ export default function App() {
       .catch((err) => console.warn('Catalog hydration notice:', err?.message));
 
     const handleCatalogUpdate = (e) => {
-      if (e.detail) {
+      if (e.detail && e.detail.id) {
         updateSingleLiveProduct(e.detail);
       }
       // Re-fetch products from server to keep everything perfectly synchronized
-      productApi.getProducts().catch(() => {});
+      productApi
+        .getProducts({ limit: 100 })
+        .then(() => {
+          setCart((prev) => sanitizeCartMap(prev, (id) => Boolean(byId(id))));
+        })
+        .catch(() => {});
       setCatalogVersion((v) => v + 1);
     };
 
     window.addEventListener('slidesociety:products-updated', handleCatalogUpdate);
-    return () => window.removeEventListener('slidesociety:products-updated', handleCatalogUpdate);
+    const stopRealtime = initRealtimeClient();
+    return () => {
+      window.removeEventListener('slidesociety:products-updated', handleCatalogUpdate);
+      stopRealtime();
+    };
   }, []);
 
   // Persist unauthenticated guest cart in localStorage

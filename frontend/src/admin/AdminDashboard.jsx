@@ -32,6 +32,13 @@ export default function AdminDashboard({ onNavigate, onViewOrder }) {
 
   useEffect(() => {
     loadData();
+    const handleLiveUpdate = () => loadData();
+    window.addEventListener('slidesociety:orders-updated', handleLiveUpdate);
+    window.addEventListener('slidesociety:products-updated', handleLiveUpdate);
+    return () => {
+      window.removeEventListener('slidesociety:orders-updated', handleLiveUpdate);
+      window.removeEventListener('slidesociety:products-updated', handleLiveUpdate);
+    };
   }, []);
 
   const getStatusBadge = (status) => {
