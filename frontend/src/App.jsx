@@ -264,6 +264,7 @@ export default function App() {
       {/* Top Navbar */}
       <Navbar
         currentView={currentView}
+        selectedCategory={selectedCategory}
         onNavigate={handleNavigate}
         cartCount={cartTotalCount}
         onOpenCart={() => setCartOpen(true)}

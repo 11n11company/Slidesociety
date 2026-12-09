@@ -59,18 +59,27 @@ export default function FeaturedGrid({
     return { minPrice: undefined, maxPrice: undefined };
   }, [priceFilter, customMinPrice, customMaxPrice]);
 
+  const isStandaloneSection =
+    isFullShop &&
+    (selectedCategory === 'Cockpit' ||
+      selectedCategory === 'Cockpit frames' ||
+      selectedCategory === 'Accessories' ||
+      selectedCategory === 'Bundles');
+
   // Fetch filtered and sorted products when discovery parameters change
   useEffect(() => {
     let isCancelled = false;
     setLoading(true);
 
-    const params = {
-      category: selectedCategory,
-      search: debouncedSearch,
-      minPrice,
-      maxPrice,
-      sortBy
-    };
+    const params = isStandaloneSection
+      ? { category: selectedCategory }
+      : {
+          category: selectedCategory,
+          search: debouncedSearch,
+          minPrice,
+          maxPrice,
+          sortBy
+        };
 
     productApi.getProducts(params)
       .then((res) => {
@@ -175,8 +184,8 @@ export default function FeaturedGrid({
         )}
       </div>
 
-      {/* Discovery, Filter, and Category Controls (Full Shop View) */}
-      {isFullShop && (
+      {/* Discovery, Filter, and Category Controls (Full Shop View only — hidden for standalone Cockpits / Accessories / Bundles) */}
+      {isFullShop && !isStandaloneSection && (
         <div className="bg-[#111111] border border-white/10 rounded-2xl p-4 sm:p-6 mb-8 space-y-4">
           {/* Main Controls Grid: Search, Price, Sort */}
           <div className="grid sm:grid-cols-12 gap-3 sm:gap-4 items-center">

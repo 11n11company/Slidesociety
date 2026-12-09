@@ -3,6 +3,7 @@ import { Search, Heart, ShoppingCart, User, ChevronDown, Menu, X } from 'lucide-
 
 export default function Navbar({
   currentView,
+  selectedCategory,
   onNavigate,
   cartCount,
   onOpenCart,
@@ -77,7 +78,12 @@ export default function Navbar({
                 type="button"
                 onClick={() => handleNavClick(link)}
                 className={`text-xs font-semibold tracking-wide transition-colors flex items-center gap-1 py-2 ${
-                  currentView === link.id
+                  (link.category
+                    ? currentView === 'shop' && selectedCategory === link.category
+                    : link.id === 'shop'
+                      ? currentView === 'shop' &&
+                        !['Cockpit', 'Cockpit frames', 'Accessories', 'Bundles'].includes(selectedCategory)
+                      : currentView === link.id)
                     ? 'text-white'
                     : 'text-neutral-300 hover:text-white'
                 }`}
