@@ -110,13 +110,13 @@ export async function renderInvoicePDFBuffer({ invoiceNumber, order, payment, us
       // Left Column: Seller Information
       doc.fillColor('#E50914').fontSize(9).font('Helvetica-Bold')
         .text('SELLER & DISPATCH HUB', 40, colTop);
-      doc.rect(40, colTop + 14, colWidth, 1).fill('#333333');
+      doc.rect(40, colTop + 14, colWidth, 1).fill('#E2E8F0');
 
-      doc.fillColor('#FFFFFF').fontSize(10).font('Helvetica-Bold')
-        .text(env.SELLER_NAME || 'Slidesociety Sim Racing Store', 40, colTop + 22);
+      doc.fillColor('#111827').fontSize(10).font('Helvetica-Bold')
+        .text(env.SELLER_NAME || 'SlideSociety Sim Racing Store', 40, colTop + 22);
 
       let sellerY = colTop + 36;
-      doc.fillColor('#A3A3A3').fontSize(9).font('Helvetica');
+      doc.fillColor('#4B5563').fontSize(9).font('Helvetica');
 
       if (env.SELLER_ADDRESS) {
         doc.text(env.SELLER_ADDRESS, 40, sellerY, { width: colWidth });
@@ -131,7 +131,7 @@ export async function renderInvoicePDFBuffer({ invoiceNumber, order, payment, us
       }
 
       if (isTaxInvoice) {
-        doc.fillColor('#FFFFFF').font('Helvetica-Bold')
+        doc.fillColor('#111827').font('Helvetica-Bold')
           .text(`GSTIN: ${env.SELLER_GSTIN}`, 40, sellerY);
       }
 
@@ -139,14 +139,14 @@ export async function renderInvoicePDFBuffer({ invoiceNumber, order, payment, us
       const rightX = 310;
       doc.fillColor('#E50914').fontSize(9).font('Helvetica-Bold')
         .text('BILLED & SHIPPED TO', rightX, colTop);
-      doc.rect(rightX, colTop + 14, colWidth, 1).fill('#333333');
+      doc.rect(rightX, colTop + 14, colWidth, 1).fill('#E2E8F0');
 
       const customerName = addressSnapshot?.recipientName || user?.fullName || 'Customer';
-      doc.fillColor('#FFFFFF').fontSize(10).font('Helvetica-Bold')
+      doc.fillColor('#111827').fontSize(10).font('Helvetica-Bold')
         .text(customerName, rightX, colTop + 22);
 
       let buyerY = colTop + 36;
-      doc.fillColor('#A3A3A3').fontSize(9).font('Helvetica');
+      doc.fillColor('#4B5563').fontSize(9).font('Helvetica');
 
       if (addressSnapshot) {
         const line1 = addressSnapshot.streetLine1 || '';
@@ -214,16 +214,16 @@ export async function renderInvoicePDFBuffer({ invoiceNumber, order, payment, us
       items.forEach((item, index) => {
         const isZebra = index % 2 === 1;
         if (isZebra) {
-          doc.rect(40, currentY, 515, 24).fill('#141416');
+          doc.rect(40, currentY, 515, 24).fill('#F8FAFC');
         }
 
-        doc.fillColor('#888888').fontSize(8).font('Helvetica')
+        doc.fillColor('#6B7280').fontSize(8).font('Helvetica')
           .text(String(index + 1), 48, currentY + 6, { width: 20 });
 
-        doc.fillColor('#FFFFFF').fontSize(8.5).font('Helvetica-Bold')
+        doc.fillColor('#111827').fontSize(8.5).font('Helvetica-Bold')
           .text(item.productName, 75, currentY + 6, { width: 240, lineBreak: false });
 
-        doc.fillColor('#CCCCCC').fontSize(8.5).font('Helvetica')
+        doc.fillColor('#1F2937').fontSize(8.5).font('Helvetica')
           .text(String(item.quantity), 320, currentY + 6, { width: 40, align: 'center' })
           .text(formatINR(item.unitPrice), 370, currentY + 6, { width: 80, align: 'right' })
           .text(formatINR(item.lineTotal), 460, currentY + 6, { width: 85, align: 'right' });
@@ -231,7 +231,7 @@ export async function renderInvoicePDFBuffer({ invoiceNumber, order, payment, us
         currentY += 24;
       });
 
-      doc.rect(40, currentY, 515, 1).fill('#333333');
+      doc.rect(40, currentY, 515, 1).fill('#CBD5E1');
       currentY += 12;
 
       // =========================================================================
@@ -248,25 +248,27 @@ export async function renderInvoicePDFBuffer({ invoiceNumber, order, payment, us
       doc.fontSize(8.5).font('Helvetica');
 
       // Subtotal
-      doc.fillColor('#888888').text(tax > 0 ? 'Subtotal (Taxable Value):' : 'Subtotal:', summaryLeft, currentY);
-      doc.fillColor('#FFFFFF').text(formatINR(subtotal), summaryLeft, currentY, { align: 'right', width: summaryWidth });
+      doc.fillColor('#4B5563').text(tax > 0 ? 'Subtotal (Taxable Value):' : 'Subtotal:', summaryLeft, currentY);
+      doc.fillColor('#111827').font('Helvetica-Bold').text(formatINR(subtotal), summaryLeft, currentY, { align: 'right', width: summaryWidth });
+      doc.font('Helvetica');
       currentY += 16;
 
       // Historical GST Breakdown (only rendered when stored order.taxAmount > 0)
       if (tax > 0) {
         const halfTax = tax / 2;
-        doc.fillColor('#888888').text('CGST (9.0%):', summaryLeft, currentY);
-        doc.fillColor('#FFFFFF').text(formatINR(halfTax), summaryLeft, currentY, { align: 'right', width: summaryWidth });
+        doc.fillColor('#4B5563').text('CGST (9.0%):', summaryLeft, currentY);
+        doc.fillColor('#111827').text(formatINR(halfTax), summaryLeft, currentY, { align: 'right', width: summaryWidth });
         currentY += 14;
 
-        doc.fillColor('#888888').text('SGST (9.0%):', summaryLeft, currentY);
-        doc.fillColor('#FFFFFF').text(formatINR(halfTax), summaryLeft, currentY, { align: 'right', width: summaryWidth });
+        doc.fillColor('#4B5563').text('SGST (9.0%):', summaryLeft, currentY);
+        doc.fillColor('#111827').text(formatINR(halfTax), summaryLeft, currentY, { align: 'right', width: summaryWidth });
         currentY += 14;
       }
 
       // Shipping
-      doc.fillColor('#888888').text('Freight Logistics & Packaging:', summaryLeft, currentY);
-      doc.fillColor('#10B981').text(shipping === 0 ? 'FREE' : formatINR(shipping), summaryLeft, currentY, { align: 'right', width: summaryWidth });
+      doc.fillColor('#4B5563').text('Freight Logistics & Packaging:', summaryLeft, currentY);
+      doc.fillColor('#059669').font('Helvetica-Bold').text(shipping === 0 ? 'FREE' : formatINR(shipping), summaryLeft, currentY, { align: 'right', width: summaryWidth });
+      doc.font('Helvetica');
       currentY += 18;
 
       // Grand Total Highlight Bar
@@ -282,11 +284,11 @@ export async function renderInvoicePDFBuffer({ invoiceNumber, order, payment, us
       // 6. LEGAL NOTICE & FOOTER
       // =========================================================================
       const footerY = 740;
-      doc.rect(40, footerY - 10, 515, 1).fill('#262626');
+      doc.rect(40, footerY - 10, 515, 1).fill('#E2E8F0');
 
-      doc.fillColor('#888888').fontSize(7.5).font('Helvetica')
-        .text('Thank you for racing with Slidesociety! Your cockpit hardware is engineered for champion-grade rigidity.', 40, footerY, { align: 'center', width: 515 })
-        .text(`Questions or support: ${env.SELLER_EMAIL} • http://localhost:5500`, 40, footerY + 12, { align: 'center', width: 515 })
+      doc.fillColor('#6B7280').fontSize(7.5).font('Helvetica')
+        .text('Thank you for racing with SlideSociety! Your cockpit hardware is engineered for champion-grade rigidity.', 40, footerY, { align: 'center', width: 515 })
+        .text(`Questions or support: ${env.SELLER_EMAIL} • ${env.FRONTEND_URL || 'https://slidesociety.vercel.app'}`, 40, footerY + 12, { align: 'center', width: 515 })
         .text('This is a computer-generated invoice issued electronically upon verified payment capture. No physical signature required.', 40, footerY + 24, { align: 'center', width: 515 });
 
       doc.end();
