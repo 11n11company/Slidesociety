@@ -120,20 +120,20 @@ export default function AdminInventory({ currentUser }) {
   const getStockStatusPill = (status, qty) => {
     if (qty <= 0 || status === 'OUT_OF_STOCK') {
       return (
-        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase border bg-rose-50 text-rose-700 border-rose-200 flex items-center gap-1 w-fit">
-          <AlertTriangle className="w-3 h-3" /> Out of Stock
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wide border bg-rose-50 text-rose-700 border-rose-200 whitespace-nowrap">
+          <AlertTriangle className="w-3 h-3 shrink-0" /> Out of Stock
         </span>
       );
     }
     if (qty <= 5 || status === 'LOW_STOCK') {
       return (
-        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase border bg-amber-50 text-amber-700 border-amber-200 flex items-center gap-1 w-fit">
-          <AlertCircle className="w-3 h-3" /> Low Stock ({qty})
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wide border bg-amber-50 text-amber-700 border-amber-200 whitespace-nowrap">
+          <AlertCircle className="w-3 h-3 shrink-0" /> Low Stock ({qty})
         </span>
       );
     }
     return (
-      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase border bg-emerald-50 text-emerald-700 border-emerald-200 w-fit">
+      <span className="inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wide border bg-emerald-50 text-emerald-700 border-emerald-200 whitespace-nowrap">
         In Stock ({qty})
       </span>
     );

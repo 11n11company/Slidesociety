@@ -53,21 +53,21 @@ const ALLOWED_SHIPMENT_TRANSITIONS = {
 const getShipmentStatusBadge = (status) => {
   switch (status) {
     case 'READY_FOR_DISPATCH':
-      return 'bg-amber-500/15 border-amber-500/30 text-amber-400';
+      return 'bg-amber-50 border-amber-200 text-amber-800';
     case 'SHIPPED':
-      return 'bg-cyan-500/15 border-cyan-500/30 text-cyan-400';
+      return 'bg-cyan-50 border-cyan-200 text-cyan-800';
     case 'IN_TRANSIT':
-      return 'bg-blue-500/15 border-blue-500/30 text-blue-400';
+      return 'bg-blue-50 border-blue-200 text-blue-800';
     case 'OUT_FOR_DELIVERY':
-      return 'bg-sky-500/15 border-sky-500/30 text-sky-400';
+      return 'bg-sky-50 border-sky-200 text-sky-800';
     case 'DELIVERED':
-      return 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400';
+      return 'bg-emerald-50 border-emerald-200 text-emerald-800';
     case 'DELIVERY_FAILED':
-      return 'bg-rose-500/15 border-rose-500/30 text-rose-400';
+      return 'bg-rose-50 border-rose-200 text-rose-800';
     case 'RETURN_TO_SENDER':
-      return 'bg-purple-500/15 border-purple-500/30 text-purple-400';
+      return 'bg-purple-50 border-purple-200 text-purple-800';
     default:
-      return 'bg-neutral-500/15 border-neutral-500/30 text-neutral-400';
+      return 'bg-slate-100 border-slate-200 text-slate-700';
   }
 };
 
@@ -816,12 +816,12 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
                   {/* Status Banner */}
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <div className="text-xs font-semibold uppercase text-slate-500">Current Status</div>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase border ${getStatusBadge(selectedOrder.status)}`}>
+                      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Current Status</div>
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wide border whitespace-nowrap ${getStatusBadge(selectedOrder.status)}`}>
                           {selectedOrder.status}
                         </span>
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase border ${getPaymentBadge(selectedOrder.payments?.[0]?.status || 'PENDING')}`}>
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wide border whitespace-nowrap ${getPaymentBadge(selectedOrder.payments?.[0]?.status || 'PENDING')}`}>
                           Payment: {selectedOrder.payments?.[0]?.status || 'PENDING'}
                         </span>
                       </div>
@@ -1382,7 +1382,7 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
                         </span>
                       </div>
                       {selectedOrder.shipment && (
-                        <span className={`px-2.5 py-0.5 rounded text-[10px] font-semibold uppercase border ${getShipmentStatusBadge(selectedOrder.shipment.status)}`}>
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wide border whitespace-nowrap ${getShipmentStatusBadge(selectedOrder.shipment.status)}`}>
                           {selectedOrder.shipment.status.replace(/_/g, ' ')}
                         </span>
                       )}
@@ -1715,39 +1715,6 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
                         )}
                       </div>
                     )}
-                  </div>
-
-                  {/* Audit Status History */}
-                  <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
-                    <div className="text-xs font-semibold uppercase text-slate-500 tracking-wider">
-                      Immutable Audit History Trail
-                    </div>
-                    <div className="space-y-2">
-                      {selectedOrder.statusHistory?.map((h) => (
-                        <div key={h.id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between text-xs">
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className={`px-2 py-0.5 rounded text-[10px] font-semibold uppercase border ${getStatusBadge(h.toStatus)}`}>
-                                {h.fromStatus ? `${h.fromStatus} → ${h.toStatus}` : h.toStatus}
-                              </span>
-                              {h.changedByUser && (
-                                <span className="text-[11px] text-slate-500">
-                                  by {h.changedByUser.fullName || h.changedByUser.email}
-                                </span>
-                              )}
-                            </div>
-                            {h.notes && (
-                              <div className="text-slate-600 text-[11px] mt-1 pl-1 italic">
-                                "{h.notes}"
-                              </div>
-                            )}
-                          </div>
-                          <span className="text-xs text-slate-400 shrink-0">
-                            {new Date(h.createdAt).toLocaleString()}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
                   </div>
                 </>
               ) : null}
