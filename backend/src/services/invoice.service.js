@@ -512,6 +512,44 @@ export async function createInvoiceForOrder({ orderId, triggerSource = 'checkout
 }
 
 /**
+ * Ensures the invoice PDF exists in storage, regenerating it from immutable
+ * PostgreSQL order records if ephemeral storage was cleared (e.g., on redeploy).
+ */
+export async function ensureInvoicePDFBuffer(invoice) {
+  const filenameOrKey = invoice.storageKey || `${invoice.invoiceNumber}.pdf`;
+  if (storageService.invoicePDFExists(filenameOrKey)) {
+    return storageService.getInvoicePDFBuffer(filenameOrKey);
+  }
+
+  const fullOrder = await prisma.order.findUnique({
+    where: { id: invoice.orderId },
+    include: {
+      items: true,
+      payments: { orderBy: { createdAt: 'desc' } },
+      user: true
+    }
+  });
+
+  if (!fullOrder) {
+    const err = new Error('The requested invoice PDF file is not available in storage');
+    err.statusCode = 404;
+    err.code = 'INVOICE_FILE_NOT_FOUND';
+    throw err;
+  }
+
+  const capturedPayment = fullOrder.payments.find(p => p.status === 'CAPTURED') || fullOrder.payments[0] || null;
+  const pdfBuffer = await renderInvoicePDFBuffer({
+    invoiceNumber: invoice.invoiceNumber,
+    order: fullOrder,
+    payment: capturedPayment,
+    user: fullOrder.user
+  });
+
+  await storageService.saveInvoicePDF(filenameOrKey, pdfBuffer);
+  return pdfBuffer;
+}
+
+/**
  * Resends customer invoice email. Rate-limited and ownership-checked.
  */
 export async function resendInvoiceEmail({ invoiceId, userId, isAdmin = false }) {
@@ -542,8 +580,8 @@ export async function resendInvoiceEmail({ invoiceId, userId, isAdmin = false })
     throw err;
   }
 
-  // Load PDF Buffer from private storage
-  const pdfBuffer = await storageService.getInvoicePDFBuffer(invoice.storageKey || `${invoice.invoiceNumber}.pdf`);
+  // Load or regenerate PDF Buffer from private storage
+  const pdfBuffer = await ensureInvoicePDFBuffer(invoice);
 
   // Dispatch Email
   const emailResult = await sendInvoiceEmail({

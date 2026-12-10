@@ -1,7 +1,8 @@
 import {
   getInvoiceByOrderId as fetchInvoiceByOrder,
   getInvoiceById as fetchInvoiceById,
-  resendInvoiceEmail as triggerResendInvoiceEmail
+  resendInvoiceEmail as triggerResendInvoiceEmail,
+  ensureInvoicePDFBuffer
 } from '../services/invoice.service.js';
 import { storageService } from '../services/storage.service.js';
 import { logger } from '../utils/logger.js';
@@ -49,16 +50,10 @@ export async function downloadInvoice(req, res, next) {
 
     const invoice = await fetchInvoiceById(invoiceId, { userId, isAdmin: isStaff });
 
-    // Double check that file exists
+    // Auto-regenerate PDF from PostgreSQL if ephemeral storage was cleared
     const filenameOrKey = invoice.storageKey || `${invoice.invoiceNumber}.pdf`;
     if (!storageService.invoicePDFExists(filenameOrKey)) {
-      return res.status(404).json({
-        success: false,
-        error: {
-          code: 'INVOICE_FILE_NOT_FOUND',
-          message: 'The requested invoice PDF file is not available in storage'
-        }
-      });
+      await ensureInvoicePDFBuffer(invoice);
     }
 
     // Set standard PDF streaming headers
