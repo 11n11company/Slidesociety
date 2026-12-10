@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { adminApi } from '../services/adminApi';
 import { fmt, updateSingleLiveProduct } from '../data/products';
+import StatusBadge from './StatusBadge';
 
 export default function AdminProducts({ currentUser }) {
   const [products, setProducts] = useState([]);
@@ -432,15 +433,10 @@ export default function AdminProducts({ currentUser }) {
                       </span>
                     </td>
                     <td className="py-3.5 px-3">
-                      {prod.isAvailable ? (
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase border bg-emerald-50 text-emerald-700 border-emerald-200">
-                          Active
-                        </span>
-                      ) : (
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase border bg-slate-100 text-slate-600 border-slate-200">
-                          Deactivated
-                        </span>
-                      )}
+                      <StatusBadge
+                        status={prod.isAvailable ? 'ACTIVE' : 'CANCELLED'}
+                        label={prod.isAvailable ? 'Active' : 'Deactivated'}
+                      />
                     </td>
                     <td className="py-3.5 px-3 text-right">
                       {!isSupport ? (

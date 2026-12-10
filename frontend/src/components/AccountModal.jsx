@@ -38,6 +38,7 @@ import { paymentApi } from '../services/paymentApi';
 import { invoiceApi } from '../services/invoiceApi';
 import { wishlistApi } from '../services/wishlistApi';
 import { fmt, byId } from '../data/products';
+import StatusBadge from '../admin/StatusBadge';
 
 export default function AccountModal({
   isOpen,
@@ -696,9 +697,10 @@ export default function AccountModal({
                       <p className="text-[11px] font-mono text-neutral-400 truncate">{currentUser.email}</p>
                     </div>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-white/10 text-neutral-300 border border-white/10 shrink-0">
-                    {currentUser.role}
-                  </span>
+                  <StatusBadge
+                    status={currentUser.role === 'ADMIN' ? 'CONFIRMED' : 'ACTIVE'}
+                    label={currentUser.role === 'ADMIN' ? 'Admin' : 'Customer'}
+                  />
                 </div>
               </div>
 
@@ -747,12 +749,10 @@ export default function AccountModal({
                     return (
                       <div className={`p-4 rounded-2xl ${badge.bg} border ${badge.border} flex items-center justify-between`}>
                         <div>
-                          <div className="text-[11px] font-mono uppercase tracking-wider text-neutral-300">
+                          <div className="text-[11px] font-mono uppercase tracking-wider text-neutral-300 mb-1.5">
                             Current Order Status
                           </div>
-                          <div className={`text-base font-bold font-mono ${badge.text} mt-0.5`}>
-                            {badge.label}
-                          </div>
+                          <StatusBadge status={selectedOrder.status} />
                         </div>
                         {(selectedOrder.status === 'PENDING' || selectedOrder.status === 'CONFIRMED') && (
                           <button
@@ -1114,11 +1114,7 @@ export default function AccountModal({
                               <span className="font-mono font-bold text-sm text-white group-hover:text-[#e50914] transition-colors">
                                 {ord.orderNumber}
                               </span>
-                              <span
-                                className={`px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider ${badge.bg} ${badge.text} border ${badge.border}`}
-                              >
-                                {badge.label}
-                              </span>
+                              <StatusBadge status={ord.status} />
                             </div>
 
                             <div className="flex items-center justify-between text-xs text-neutral-400 pt-1 border-t border-white/5">

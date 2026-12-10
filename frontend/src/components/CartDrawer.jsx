@@ -27,6 +27,7 @@ import { orderApi } from '../services/orderApi';
 import { paymentApi } from '../services/paymentApi';
 import { authApi } from '../services/authApi';
 import GoogleSignInButton from './GoogleSignInButton';
+import StatusBadge from '../admin/StatusBadge';
 
 export default function CartDrawer({
   isOpen,
@@ -793,9 +794,7 @@ export default function CartDrawer({
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-neutral-400">Status</span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] uppercase font-bold bg-blue-500/20 text-blue-300 border border-blue-500/40">
-                  {placedOrder.status}
-                </span>
+                <StatusBadge status={placedOrder.status} />
               </div>
               {paymentInfo?.providerPaymentId && (
                 <div className="flex justify-between items-center">
