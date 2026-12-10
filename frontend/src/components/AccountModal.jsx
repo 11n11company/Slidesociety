@@ -984,50 +984,6 @@ export default function AccountModal({
                               </div>
                             )}
                           </div>
-
-                          {/* Stepper Timeline */}
-                          <div className="space-y-3 pt-1">
-                            <div className="text-[10px] font-mono uppercase text-neutral-400 font-bold tracking-wider">
-                              Consignment Progress Timeline
-                            </div>
-                            
-                            <div className="relative pl-6 space-y-3.5 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-white/10">
-                              {getTimelineStages(trackingData).map((stage) => {
-                                const isCompleted = stage.isDone;
-                                const isCurrent = stage.isCurrent;
-                                return (
-                                  <div key={stage.key} className="relative flex items-start gap-3">
-                                    <div
-                                      className={`absolute -left-6 top-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold ${
-                                        isCompleted
-                                          ? 'bg-emerald-500 text-black shadow-sm shadow-emerald-500/50'
-                                          : isCurrent
-                                          ? 'bg-[#e50914] text-white animate-pulse'
-                                          : 'bg-neutral-800 text-neutral-500 border border-white/10'
-                                      }`}
-                                    >
-                                      {isCompleted ? '✓' : ''}
-                                    </div>
-                                    <div className="flex-1">
-                                      <div className="flex items-center justify-between text-xs">
-                                        <span className={`font-bold ${isCurrent ? 'text-white' : isCompleted ? 'text-neutral-200' : 'text-neutral-500'}`}>
-                                          {stage.label}
-                                        </span>
-                                        {stage.timestamp && (
-                                          <span className="text-[10px] font-mono text-neutral-400">
-                                            {new Date(stage.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} &bull; {new Date(stage.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric' })}
-                                          </span>
-                                        )}
-                                      </div>
-                                      {stage.desc && (
-                                        <p className="text-[11px] text-neutral-400 mt-0.5">{stage.desc}</p>
-                                      )}
-                                    </div>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
                         </div>
                       ) : (
                         <div className="p-3.5 rounded-xl bg-black/30 border border-white/5 text-xs text-neutral-400 flex items-center gap-3">
