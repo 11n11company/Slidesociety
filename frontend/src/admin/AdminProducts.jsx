@@ -60,8 +60,8 @@ export default function AdminProducts({ currentUser }) {
 
   const isSupport = false;
 
-  const loadProducts = async (page = 1) => {
-    setLoading(true);
+  const loadProducts = async (page = 1, { silent = false } = {}) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const res = await adminApi.getProducts({
@@ -73,14 +73,17 @@ export default function AdminProducts({ currentUser }) {
       setProducts(res?.data?.products || []);
       setPagination(res?.data?.pagination || { page: 1, limit: 20, totalCount: 0, totalPages: 1 });
     } catch (err) {
-      setError(err.message || 'Failed to load catalog products.');
+      if (!silent) setError(err.message || 'Failed to load catalog products.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
     loadProducts(1);
+    const handleLive = () => loadProducts(pagination.page || 1, { silent: true });
+    window.addEventListener('slidesociety:products-updated', handleLive);
+    return () => window.removeEventListener('slidesociety:products-updated', handleLive);
   }, [categoryFilter]);
 
   const handleSearchSubmit = (e) => {

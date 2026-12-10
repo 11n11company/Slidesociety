@@ -36,6 +36,16 @@ export default function AdminApp({ onExitAdmin }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const [visitedRoutes, setVisitedRoutes] = useState(() => new Set([currentRoute]));
+
+  useEffect(() => {
+    setVisitedRoutes((prev) => {
+      if (prev.has(currentRoute)) return prev;
+      const next = new Set(prev);
+      next.add(currentRoute);
+      return next;
+    });
+  }, [currentRoute]);
 
   // Synchronize route with browser history
   const navigate = (path) => {
@@ -154,55 +164,71 @@ export default function AdminApp({ onExitAdmin }) {
       onLogout={handleLogout}
       title={pageTitle}
     >
-      {currentRoute === '/admin/dashboard' && (
-        <AdminDashboard
-          onNavigate={navigate}
-          onViewOrder={handleViewOrder}
-        />
+      {(currentRoute === '/admin/dashboard' || visitedRoutes.has('/admin/dashboard')) && (
+        <div className={currentRoute === '/admin/dashboard' ? 'block' : 'hidden'}>
+          <AdminDashboard
+            onNavigate={navigate}
+            onViewOrder={handleViewOrder}
+          />
+        </div>
       )}
 
-      {currentRoute === '/admin/orders' && (
-        <AdminOrders
-          currentUser={currentUser}
-          initialOrderId={selectedOrderId}
-        />
+      {(currentRoute === '/admin/orders' || visitedRoutes.has('/admin/orders')) && (
+        <div className={currentRoute === '/admin/orders' ? 'block' : 'hidden'}>
+          <AdminOrders
+            currentUser={currentUser}
+            initialOrderId={selectedOrderId}
+          />
+        </div>
       )}
 
-      {currentRoute === '/admin/products' && (
-        <AdminProducts
-          currentUser={currentUser}
-        />
+      {(currentRoute === '/admin/products' || visitedRoutes.has('/admin/products')) && (
+        <div className={currentRoute === '/admin/products' ? 'block' : 'hidden'}>
+          <AdminProducts
+            currentUser={currentUser}
+          />
+        </div>
       )}
 
-      {currentRoute === '/admin/inventory' && (
-        <AdminInventory
-          currentUser={currentUser}
-        />
+      {(currentRoute === '/admin/inventory' || visitedRoutes.has('/admin/inventory')) && (
+        <div className={currentRoute === '/admin/inventory' ? 'block' : 'hidden'}>
+          <AdminInventory
+            currentUser={currentUser}
+          />
+        </div>
       )}
 
-      {currentRoute === '/admin/customers' && (
-        <AdminCustomers
-          currentUser={currentUser}
-        />
+      {(currentRoute === '/admin/customers' || visitedRoutes.has('/admin/customers')) && (
+        <div className={currentRoute === '/admin/customers' ? 'block' : 'hidden'}>
+          <AdminCustomers
+            currentUser={currentUser}
+          />
+        </div>
       )}
 
-      {currentRoute === '/admin/payments' && (
-        <AdminPayments
-          currentUser={currentUser}
-          onNavigate={navigate}
-        />
+      {(currentRoute === '/admin/payments' || visitedRoutes.has('/admin/payments')) && (
+        <div className={currentRoute === '/admin/payments' ? 'block' : 'hidden'}>
+          <AdminPayments
+            currentUser={currentUser}
+            onNavigate={navigate}
+          />
+        </div>
       )}
 
-      {currentRoute === '/admin/invoices' && (
-        <AdminInvoices
-          currentUser={currentUser}
-        />
+      {(currentRoute === '/admin/invoices' || visitedRoutes.has('/admin/invoices')) && (
+        <div className={currentRoute === '/admin/invoices' ? 'block' : 'hidden'}>
+          <AdminInvoices
+            currentUser={currentUser}
+          />
+        </div>
       )}
 
-      {currentRoute === '/admin/reviews' && (
-        <AdminReviews
-          currentUser={currentUser}
-        />
+      {(currentRoute === '/admin/reviews' || visitedRoutes.has('/admin/reviews')) && (
+        <div className={currentRoute === '/admin/reviews' ? 'block' : 'hidden'}>
+          <AdminReviews
+            currentUser={currentUser}
+          />
+        </div>
       )}
     </AdminLayout>
   );
