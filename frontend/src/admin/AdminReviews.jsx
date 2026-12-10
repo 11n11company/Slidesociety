@@ -17,6 +17,7 @@ import {
   X
 } from 'lucide-react';
 import { reviewApi } from '../services/reviewApi';
+import StatusBadge from './StatusBadge';
 
 export default function AdminReviews({ currentUser }) {
   const [reviews, setReviews] = useState([]);
@@ -247,17 +248,7 @@ export default function AdminReviews({ currentUser }) {
 
                 {/* Status Badge & Timestamp */}
                 <div className="flex items-center gap-2 self-start sm:self-auto text-xs">
-                  <span
-                    className={`px-2.5 py-1 rounded-full uppercase font-semibold border ${
-                      rev.status === 'APPROVED'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : rev.status === 'REJECTED'
-                        ? 'bg-rose-50 text-rose-700 border-rose-200'
-                        : 'bg-amber-50 text-amber-700 border-amber-200'
-                    }`}
-                  >
-                    {rev.status}
-                  </span>
+                  <StatusBadge status={rev.status} />
                   <span className="text-slate-400">
                     {new Date(rev.createdAt).toLocaleDateString()}
                   </span>

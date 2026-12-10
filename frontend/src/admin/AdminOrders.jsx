@@ -27,6 +27,7 @@ import {
 import { adminApi } from '../services/adminApi';
 import { API_BASE_URL } from '../services/apiConfig';
 import { fmt } from '../data/products';
+import StatusBadge from './StatusBadge';
 
 const ALLOWED_STATUS_TRANSITIONS = {
   PENDING: ['CONFIRMED', 'CANCELLED'],
@@ -719,14 +720,10 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
                           {fmt(ord.totalAmount)}
                         </td>
                         <td className="py-3.5 px-3">
-                          <span className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase border ${getPaymentBadge(payStatus)}`}>
-                            {payStatus}
-                          </span>
+                          <StatusBadge status={payStatus} />
                         </td>
                         <td className="py-3.5 px-3">
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase border ${getStatusBadge(ord.status)}`}>
-                            {ord.status}
-                          </span>
+                          <StatusBadge status={ord.status} />
                         </td>
                         <td className="py-3.5 px-3 text-right">
                           <button
@@ -818,12 +815,8 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
                     <div>
                       <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Current Status</div>
                       <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wide border whitespace-nowrap ${getStatusBadge(selectedOrder.status)}`}>
-                          {selectedOrder.status}
-                        </span>
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wide border whitespace-nowrap ${getPaymentBadge(selectedOrder.payments?.[0]?.status || 'PENDING')}`}>
-                          Payment: {selectedOrder.payments?.[0]?.status || 'PENDING'}
-                        </span>
+                        <StatusBadge status={selectedOrder.status} />
+                        <StatusBadge status={selectedOrder.payments?.[0]?.status || 'PENDING'} prefix="Payment: " />
                       </div>
                     </div>
                     <div className="text-right">
@@ -1149,9 +1142,7 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
                           Payment &amp; Order Confirmation
                         </span>
                       </div>
-                      <span className={`px-2.5 py-0.5 rounded text-[10px] font-semibold uppercase border ${getPaymentBadge(selectedOrder.payments?.[0]?.status || 'PENDING')}`}>
-                        {selectedOrder.payments?.[0]?.status || 'PENDING'}
-                      </span>
+                      <StatusBadge status={selectedOrder.payments?.[0]?.status || 'PENDING'} />
                     </div>
 
                     {paymentSuccess && (
@@ -1382,9 +1373,7 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
                         </span>
                       </div>
                       {selectedOrder.shipment && (
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold uppercase tracking-wide border whitespace-nowrap ${getShipmentStatusBadge(selectedOrder.shipment.status)}`}>
-                          {selectedOrder.shipment.status.replace(/_/g, ' ')}
-                        </span>
+                        <StatusBadge status={selectedOrder.shipment.status} />
                       )}
                     </div>
 

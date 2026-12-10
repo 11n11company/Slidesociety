@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { adminApi } from '../services/adminApi';
 import { fmt } from '../data/products';
+import StatusBadge from './StatusBadge';
 
 export default function AdminInvoices({ currentUser }) {
   const [invoices, setInvoices] = useState([]);
@@ -206,9 +207,7 @@ export default function AdminInvoices({ currentUser }) {
                       {fmt(inv.amount)}
                     </td>
                     <td className="py-3.5 px-3">
-                      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase border bg-slate-100 text-slate-700 border-slate-200">
-                        {inv.emailStatus}
-                      </span>
+                      <StatusBadge status={inv.status || inv.emailStatus} label={inv.emailStatus} />
                     </td>
                     <td className="py-3.5 px-3 text-right">
                       <div className="inline-flex items-center gap-1.5">

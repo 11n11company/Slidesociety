@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { adminApi } from '../services/adminApi';
 import { fmt } from '../data/products';
+import StatusBadge from './StatusBadge';
 
 export default function AdminDashboard({ onNavigate, onViewOrder }) {
   const [loading, setLoading] = useState(true);
@@ -229,9 +230,7 @@ export default function AdminDashboard({ onNavigate, onViewOrder }) {
                       {fmt(ord.totalAmount)}
                     </td>
                     <td className="py-3.5 px-3">
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase border ${getStatusBadge(ord.orderStatus)}`}>
-                        {ord.orderStatus}
-                      </span>
+                      <StatusBadge status={ord.orderStatus} />
                     </td>
                     <td className="py-3.5 px-3 text-right">
                       <button

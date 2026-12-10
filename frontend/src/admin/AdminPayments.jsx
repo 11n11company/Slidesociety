@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { adminApi } from '../services/adminApi';
 import { fmt } from '../data/products';
+import StatusBadge from './StatusBadge';
 
 export default function AdminPayments({ currentUser, onNavigate }) {
   const [payments, setPayments] = useState([]);
@@ -178,9 +179,7 @@ export default function AdminPayments({ currentUser, onNavigate }) {
                       {p.method}
                     </td>
                     <td className="py-3.5 px-3">
-                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase border ${getStatusBadge(p.status)}`}>
-                        {p.status}
-                      </span>
+                      <StatusBadge status={p.status} />
                     </td>
                     <td className="py-3.5 px-3 text-right text-xs text-slate-500">
                       {new Date(p.date).toLocaleString()}
