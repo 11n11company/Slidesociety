@@ -1349,7 +1349,7 @@ export default function AccountModal({
               <GoogleSignInButton
                 onSuccess={async (user) => {
                   setError('');
-                  await onLoginSuccess?.(user);
+                  await onAuthSuccess?.(user);
                   setMode('profile');
                   onShowToast?.(`Welcome, ${user.fullName}!`);
                 }}

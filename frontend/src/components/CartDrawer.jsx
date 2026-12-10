@@ -987,7 +987,7 @@ export default function CartDrawer({
             <GoogleSignInButton
               onSuccess={async (user) => {
                 setAuthError('');
-                await onLoginSuccess?.(user);
+                await onAuthSuccess?.(user);
                 setShowAuthModal(false);
                 setStep('checkout');
                 onShowToast?.(`Signed in as ${user.fullName}`);
