@@ -24,6 +24,8 @@ function handleMessage(raw) {
       window.dispatchEvent(new CustomEvent('slidesociety:orders-updated', { detail: msg.payload }));
     } else if (msg.type === 'reviews:updated') {
       window.dispatchEvent(new CustomEvent('slidesociety:reviews-updated', { detail: msg.payload }));
+    } else if (msg.type === 'customers:updated') {
+      window.dispatchEvent(new CustomEvent('slidesociety:customers-updated', { detail: msg.payload }));
     }
   } catch {
     // Ignore malformed frames

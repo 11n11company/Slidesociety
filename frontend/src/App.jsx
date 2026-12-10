@@ -78,8 +78,19 @@ export default function App() {
 
     window.addEventListener('slidesociety:products-updated', handleCatalogUpdate);
     const stopRealtime = initRealtimeClient();
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        authApi.getMe().then((user) => {
+          setCurrentUser(user || null);
+        }).catch(() => {});
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     return () => {
       window.removeEventListener('slidesociety:products-updated', handleCatalogUpdate);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       stopRealtime();
     };
   }, []);

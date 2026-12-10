@@ -51,6 +51,13 @@ export default function AdminCustomers({ currentUser }) {
 
   useEffect(() => {
     loadCustomers(1);
+    const handleLive = () => loadCustomers(pagination.page || 1);
+    window.addEventListener('slidesociety:customers-updated', handleLive);
+    window.addEventListener('slidesociety:orders-updated', handleLive);
+    return () => {
+      window.removeEventListener('slidesociety:customers-updated', handleLive);
+      window.removeEventListener('slidesociety:orders-updated', handleLive);
+    };
   }, []);
 
   const handleSearchSubmit = (e) => {

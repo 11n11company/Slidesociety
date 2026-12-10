@@ -10,6 +10,7 @@ import AdminPayments from './AdminPayments';
 import AdminInvoices from './AdminInvoices';
 import AdminReviews from './AdminReviews';
 import { authApi } from '../services/authApi';
+import { initRealtimeClient } from '../services/realtimeClient';
 import { RefreshCw } from 'lucide-react';
 
 const PAGE_TITLES = {
@@ -64,7 +65,11 @@ export default function AdminApp({ onExitAdmin }) {
     };
 
     window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    const stopRealtime = initRealtimeClient();
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      stopRealtime();
+    };
   }, [onExitAdmin]);
 
   // Check existing session on load

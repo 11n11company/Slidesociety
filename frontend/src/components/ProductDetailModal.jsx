@@ -58,16 +58,25 @@ export default function ProductDetailModal({
     }
   }, [productId, isOpen]);
 
-  // Real-time listener for admin photo/product updates
+  // Real-time listener for admin photo/product and review updates
   useEffect(() => {
     const handleProductUpdated = (e) => {
       if (e.detail && e.detail.id === productId) {
         setLiveProduct((prev) => ({ ...prev, ...e.detail }));
       }
     };
+    const handleReviewsUpdated = () => {
+      if (isOpen && productId) {
+        loadReviews();
+      }
+    };
     window.addEventListener('slidesociety:products-updated', handleProductUpdated);
-    return () => window.removeEventListener('slidesociety:products-updated', handleProductUpdated);
-  }, [productId]);
+    window.addEventListener('slidesociety:reviews-updated', handleReviewsUpdated);
+    return () => {
+      window.removeEventListener('slidesociety:products-updated', handleProductUpdated);
+      window.removeEventListener('slidesociety:reviews-updated', handleReviewsUpdated);
+    };
+  }, [isOpen, productId]);
 
   const product = liveProduct || (productId ? byId(productId) : null);
   const isWishlisted = productId ? wishlist.includes(productId) : false;

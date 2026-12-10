@@ -63,6 +63,9 @@ export default function AdminReviews({ currentUser }) {
 
   useEffect(() => {
     loadReviews(1);
+    const handleLive = () => loadReviews(pagination.page || 1);
+    window.addEventListener('slidesociety:reviews-updated', handleLive);
+    return () => window.removeEventListener('slidesociety:reviews-updated', handleLive);
   }, [statusFilter]);
 
   const handleSearchSubmit = (e) => {

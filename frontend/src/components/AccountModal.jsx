@@ -85,12 +85,21 @@ export default function AccountModal({
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [, setCatalogTick] = useState(0);
 
-  // React to catalog updates in real-time
+  // React to catalog and order updates in real-time
   useEffect(() => {
     const handleUpdated = () => setCatalogTick((t) => t + 1);
+    const handleOrdersUpdated = () => {
+      if (isOpen && currentUser && mode === 'orders') {
+        loadOrders();
+      }
+    };
     window.addEventListener('slidesociety:products-updated', handleUpdated);
-    return () => window.removeEventListener('slidesociety:products-updated', handleUpdated);
-  }, []);
+    window.addEventListener('slidesociety:orders-updated', handleOrdersUpdated);
+    return () => {
+      window.removeEventListener('slidesociety:products-updated', handleUpdated);
+      window.removeEventListener('slidesociety:orders-updated', handleOrdersUpdated);
+    };
+  }, [isOpen, currentUser, mode]);
 
   // Status Badge Mapper
   const getStatusBadge = (status) => {
