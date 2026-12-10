@@ -1,4 +1,4 @@
-import { API_BASE_URL } from './apiConfig';
+import { WS_BASE_URL } from './apiConfig';
 
 let ws = null;
 let reconnectTimer = null;
@@ -6,8 +6,8 @@ let backoffMs = 2000;
 let stopped = false;
 
 function getWebSocketUrl() {
-  if (API_BASE_URL) {
-    const wsBase = API_BASE_URL.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
+  if (WS_BASE_URL) {
+    const wsBase = WS_BASE_URL.replace(/^https:/i, 'wss:').replace(/^http:/i, 'ws:');
     return `${wsBase}/ws`;
   }
   const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
