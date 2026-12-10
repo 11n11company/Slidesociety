@@ -1341,17 +1341,6 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
                               <span>{downloadingInvoice ? 'Downloading...' : 'PDF'}</span>
                             </button>
 
-                            {/* Share via WhatsApp */}
-                            <button
-                              type="button"
-                              onClick={handleShareInvoiceWhatsApp}
-                              className="px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
-                              title="Share Invoice & Download Link with Customer via WhatsApp"
-                            >
-                              <MessageCircle className="w-3.5 h-3.5 fill-white" />
-                              <span>Share via WhatsApp</span>
-                            </button>
-
                             {/* Send via Email */}
                             <button
                               type="button"
