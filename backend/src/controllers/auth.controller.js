@@ -1,6 +1,7 @@
 import {
   registerCustomer,
   loginCustomer,
+  authenticateWithGoogle,
   verifyEmailAddress,
   requestPasswordReset,
   resetPasswordWithToken,
@@ -48,6 +49,16 @@ function handleAuthControllerError(err, res, next, zodFallbackMessage) {
  */
 export async function register(req, res, next) {
   try {
+    if (env.NODE_ENV === 'production') {
+      return res.status(403).json({
+        success: false,
+        error: {
+          code: 'REGISTRATION_DISABLED',
+          message: 'Please use Continue with Google to create a verified customer account.'
+        }
+      });
+    }
+
     const { user, sessionToken, emailResult } = await registerCustomer(req.body);
 
     // Set secure HTTP-only cookie
@@ -86,6 +97,28 @@ export async function login(req, res, next) {
     });
   } catch (err) {
     return handleAuthControllerError(err, res, next, 'Invalid credentials format');
+  }
+}
+
+/**
+ * Google OAuth Sign-In Controller
+ * POST /api/v1/auth/google
+ */
+export async function googleLogin(req, res, next) {
+  try {
+    const { user, sessionToken } = await authenticateWithGoogle(req.body?.credential);
+
+    res.cookie(SESSION_COOKIE_NAME, sessionToken, COOKIE_OPTIONS);
+
+    return res.status(200).json({
+      success: true,
+      message: 'Signed in with Google successfully.',
+      data: {
+        user
+      }
+    });
+  } catch (err) {
+    return handleAuthControllerError(err, res, next, 'Google authentication failed');
   }
 }
 

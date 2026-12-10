@@ -9,6 +9,7 @@ import {
 } from '../utils/security.js';
 import { sendVerificationEmail, sendPasswordResetEmail } from '../utils/email.service.js';
 import { logger } from '../utils/logger.js';
+import { env } from '../config/env.js';
 
 // Input Validation Schemas
 function createAuthError(message, statusCode, code) {
@@ -143,6 +144,14 @@ export async function loginCustomer(input) {
     );
   }
 
+  if (env.NODE_ENV === 'production' && !user.isVerified) {
+    throw createAuthError(
+      'This email is not verified. Please sign in with Google.',
+      403,
+      'EMAIL_NOT_VERIFIED'
+    );
+  }
+
   // Record login timestamp
   await prisma.user.update({
     where: { id: user.id },
@@ -163,6 +172,85 @@ export async function loginCustomer(input) {
     },
     sessionToken
   };
+}
+
+/**
+ * Verify a Google Identity Services ID token and sign in or create a verified CUSTOMER user
+ */
+export async function authenticateWithGoogle(credential) {
+  if (!credential || typeof credential !== 'string') {
+    throw createAuthError('Google credential token is required.', 400, 'INVALID_GOOGLE_TOKEN');
+  }
+  if (!env.GOOGLE_CLIENT_ID) {
+    throw createAuthError('Google Sign-In is not configured on the server.', 503, 'GOOGLE_AUTH_UNAVAILABLE');
+  }
+
+  let payload;
+  try {
+    const resp = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    if (!resp.ok) {
+      throw new Error(`Google tokeninfo HTTP ${resp.status}`);
+    }
+    payload = await resp.json();
+  } catch (err) {
+    logger.warn(`Google ID token verification failed: ${err.message}`);
+    throw createAuthError('Invalid or expired Google sign-in token.', 401, 'INVALID_GOOGLE_TOKEN');
+  }
+
+  const validIssuer = payload.iss === 'https://accounts.google.com' || payload.iss === 'accounts.google.com';
+  const emailVerified = payload.email_verified === true || payload.email_verified === 'true';
+
+  if (payload.aud !== env.GOOGLE_CLIENT_ID || !validIssuer || !emailVerified || !payload.email) {
+    throw createAuthError('Google account verification failed.', 401, 'GOOGLE_VERIFICATION_FAILED');
+  }
+
+  const emailLower = String(payload.email).trim().toLowerCase();
+  const displayName = (payload.name && String(payload.name).trim()) || emailLower.split('@')[0];
+
+  let user = await prisma.user.findUnique({ where: { email: emailLower } });
+
+  if (user) {
+    user = await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        lastLoginAt: new Date(),
+        ...(user.isVerified ? {} : { isVerified: true, verificationToken: null, verificationTokenExpires: null })
+      },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        role: true,
+        isVerified: true,
+        phone: true,
+        createdAt: true
+      }
+    });
+  } else {
+    const randomPasswordHash = await hashPassword(generateRandomToken(32));
+    user = await prisma.user.create({
+      data: {
+        fullName: displayName,
+        email: emailLower,
+        passwordHash: randomPasswordHash,
+        role: 'CUSTOMER',
+        isVerified: true,
+        lastLoginAt: new Date()
+      },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        role: true,
+        isVerified: true,
+        phone: true,
+        createdAt: true
+      }
+    });
+  }
+
+  const sessionToken = generateSessionToken(user);
+  return { user, sessionToken };
 }
 
 /**

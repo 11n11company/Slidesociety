@@ -20,6 +20,7 @@ export const env = {
   JWT_SECRET: process.env.JWT_SECRET || 'dev_insecure_jwt_secret_must_change_in_production_slidesociety_2026',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '7d',
   COOKIE_SECRET: process.env.COOKIE_SECRET || 'dev_cookie_secret_slidesociety_2026',
+  GOOGLE_CLIENT_ID: (process.env.GOOGLE_CLIENT_ID || '').trim() || null,
 
   // Transactional Email Service
   EMAIL_HOST: process.env.EMAIL_HOST || null,

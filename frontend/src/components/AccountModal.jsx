@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { authApi } from '../services/authApi';
 import { orderApi } from '../services/orderApi';
+import GoogleSignInButton from './GoogleSignInButton';
 import { paymentApi } from '../services/paymentApi';
 import { invoiceApi } from '../services/invoiceApi';
 import { wishlistApi } from '../services/wishlistApi';
@@ -572,21 +573,6 @@ export default function AccountModal({
               }`}
             >
               Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode('register');
-                setError('');
-                setSuccessMsg('');
-              }}
-              className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${
-                mode === 'register'
-                  ? 'bg-[#e50914] text-white shadow-md shadow-[#e50914]/30'
-                  : 'text-neutral-400 hover:text-white'
-              }`}
-            >
-              Register
             </button>
             <button
               type="button"
@@ -1359,7 +1345,24 @@ export default function AccountModal({
           {/* VIEW 2: SIGN IN FORM                                     */}
           {/* ======================================================== */}
           {mode === 'login' && !currentUser && (
-            <form onSubmit={handleLogin} className="space-y-4 mb-2">
+            <div className="space-y-4 mb-2">
+              <GoogleSignInButton
+                onSuccess={async (user) => {
+                  setError('');
+                  await onLoginSuccess?.(user);
+                  setMode('profile');
+                  onShowToast?.(`Welcome, ${user.fullName}!`);
+                }}
+                onError={(msg) => setError(msg)}
+              />
+
+              <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-neutral-500">
+                <div className="flex-1 h-px bg-white/10" />
+                <span>or sign in with email</span>
+                <div className="flex-1 h-px bg-white/10" />
+              </div>
+
+              <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="block text-[11px] font-mono uppercase text-neutral-400 mb-1.5">
                   Email Address
@@ -1415,6 +1418,7 @@ export default function AccountModal({
                 {loading ? 'Authenticating Driver...' : 'Sign In to Driver Account'}
               </button>
             </form>
+            </div>
           )}
 
           {/* ======================================================== */}

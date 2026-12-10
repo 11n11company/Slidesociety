@@ -57,6 +57,22 @@ export const authApi = {
   },
 
   /**
+   * Sign in or register via verified Google ID token
+   */
+  async googleLogin(credential) {
+    const res = await fetch(`${API_BASE}/auth/google`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      credentials: 'include',
+      body: JSON.stringify({ credential })
+    });
+    return handleResponse(res);
+  },
+
+  /**
    * Register a new customer driver account
    */
   async register({ fullName, email, password, confirmPassword }) {

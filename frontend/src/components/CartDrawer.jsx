@@ -26,6 +26,7 @@ import { byId, fmt } from '../data/products';
 import { orderApi } from '../services/orderApi';
 import { paymentApi } from '../services/paymentApi';
 import { authApi } from '../services/authApi';
+import GoogleSignInButton from './GoogleSignInButton';
 
 export default function CartDrawer({
   isOpen,
@@ -60,7 +61,7 @@ export default function CartDrawer({
 
   // Checkout Auth Pop-up State
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [authModalMode, setAuthModalMode] = useState('register'); // 'register' | 'login'
+  const [authModalMode, setAuthModalMode] = useState('login'); // 'login' | 'register'
   const [authFullName, setAuthFullName] = useState('');
   const [authEmail, setAuthEmail] = useState('');
   const [authPassword, setAuthPassword] = useState('');
@@ -132,7 +133,7 @@ export default function CartDrawer({
     if (!currentUser) {
       // Require customer to create an account or sign in via standard pop-up modal
       setAuthError('');
-      setAuthModalMode('register');
+      setAuthModalMode('login');
       setShowAuthModal(true);
       return;
     }
@@ -961,17 +962,15 @@ export default function CartDrawer({
             {/* Header */}
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#e50914]/20 border border-[#e50914]/40 flex items-center justify-center text-[#e50914] shrink-0">
+                <div className="w-10 h-10 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-white shrink-0">
                   <User className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="font-display font-black text-xl uppercase tracking-tight text-white">
-                    {authModalMode === 'register' ? 'Create an Account' : 'Sign In to Proceed'}
+                    Sign In to Proceed
                   </h3>
                   <p className="text-xs text-neutral-400 mt-0.5">
-                    {authModalMode === 'register'
-                      ? 'Please create an account to proceed with your order'
-                      : 'Sign in to access your details and continue'}
+                    Sign in with Google or your verified account to continue
                   </p>
                 </div>
               </div>
@@ -985,36 +984,21 @@ export default function CartDrawer({
               </button>
             </div>
 
-            {/* Mode Switch Tabs */}
-            <div className="flex rounded-xl bg-black/60 p-1 border border-white/10">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthModalMode('register');
-                  setAuthError('');
-                }}
-                className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${
-                  authModalMode === 'register'
-                    ? 'bg-[#e50914] text-white shadow-md shadow-[#e50914]/30'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                Create Account
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthModalMode('login');
-                  setAuthError('');
-                }}
-                className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${
-                  authModalMode === 'login'
-                    ? 'bg-[#e50914] text-white shadow-md shadow-[#e50914]/30'
-                    : 'text-neutral-400 hover:text-white'
-                }`}
-              >
-                Sign In
-              </button>
+            <GoogleSignInButton
+              onSuccess={async (user) => {
+                setAuthError('');
+                await onLoginSuccess?.(user);
+                setShowAuthModal(false);
+                setStep('checkout');
+                onShowToast?.(`Signed in as ${user.fullName}`);
+              }}
+              onError={(msg) => setAuthError(msg)}
+            />
+
+            <div className="flex items-center gap-3 text-[11px] uppercase tracking-wider text-neutral-500">
+              <div className="flex-1 h-px bg-white/10" />
+              <span>or sign in with email</span>
+              <div className="flex-1 h-px bg-white/10" />
             </div>
 
             {authError && (
