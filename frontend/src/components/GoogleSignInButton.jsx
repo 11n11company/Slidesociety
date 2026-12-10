@@ -93,7 +93,11 @@ export default function GoogleSignInButton({ onSuccess, onError }) {
 
   return (
     <div className="w-full flex flex-col items-center">
-      <div ref={containerRef} className="w-full flex justify-center min-h-[44px]" />
+      <div
+        ref={containerRef}
+        style={{ colorScheme: 'light' }}
+        className="w-full flex justify-center min-h-[44px]"
+      />
       {loading && (
         <span className="text-[11px] text-neutral-400 mt-2">Verifying Google account...</span>
       )}

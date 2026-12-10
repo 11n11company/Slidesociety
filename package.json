@@ -12,5 +12,11 @@
     "db:generate": "npm --prefix backend run prisma:generate",
     "db:push": "npm --prefix backend run prisma:push",
     "db:seed": "npm --prefix backend run seed"
+  },
+  "devDependencies": {
+    "prisma": "^6.19.3"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3"
   }
 }
