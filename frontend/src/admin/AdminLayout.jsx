@@ -58,9 +58,6 @@ export default function AdminLayout({
           <span className="text-[#e50914] text-xs font-semibold">Admin</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase tracking-wide border bg-emerald-50 text-emerald-700 border-emerald-200">
-            {currentUser?.role || 'ADMIN'}
-          </span>
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -160,9 +157,6 @@ export default function AdminLayout({
                 {currentUser?.email || 'admin@slidesociety.com'}
               </p>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-xs font-semibold uppercase shrink-0 border bg-emerald-50 text-emerald-700 border-emerald-200">
-              {currentUser?.role || 'ADMIN'}
-            </span>
           </div>
 
           {/* Sign Out Button */}
