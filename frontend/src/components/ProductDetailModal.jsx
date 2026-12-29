@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Star,
@@ -12,7 +12,9 @@ import {
   Loader2,
   Clock,
   Sparkles,
-  MessageSquare
+  MessageSquare,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { reviewApi } from '../services/reviewApi';
 import { productApi } from '../services/productApi';
@@ -80,6 +82,29 @@ export default function ProductDetailModal({
 
   const product = liveProduct || (productId ? byId(productId) : null);
   const isWishlisted = productId ? wishlist.includes(productId) : false;
+
+  const productImages = React.useMemo(() => {
+    if (!product) return ['/hero-backdrop-hd.jpg'];
+    if (Array.isArray(product.images) && product.images.length > 0) {
+      return product.images;
+    }
+    return [product.image || product.imageUrl || '/hero-backdrop-hd.jpg'];
+  }, [product]);
+
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const touchStartXRef = useRef(null);
+
+  useEffect(() => {
+    setActivePhotoIndex(0);
+  }, [productId, isOpen]);
+
+  const goToPrevPhoto = () => {
+    setActivePhotoIndex((i) => (i - 1 + productImages.length) % productImages.length);
+  };
+
+  const goToNextPhoto = () => {
+    setActivePhotoIndex((i) => (i + 1) % productImages.length);
+  };
 
   // Load reviews whenever modal opens or productId changes
   const loadReviews = async () => {
@@ -255,24 +280,107 @@ export default function ProductDetailModal({
           {/* TOP SECTION: PRODUCT SHOWCASE & SPECS                    */}
           {/* ======================================================== */}
           <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-start">
-            {/* Product Image Stage */}
-            <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#161616] border border-white/10 flex items-center justify-center p-3 sm:p-4 group">
-              <img
-                src={product.image || product.imageUrl || '/hero-backdrop-hd.jpg'}
-                alt={product.name}
-                loading="lazy"
-                decoding="async"
-                onError={(e) => {
-                  e.currentTarget.onerror = null;
-                  e.currentTarget.src = '/hero-backdrop-hd.jpg';
+            {/* Product Image Stage (Swipeable Gallery) */}
+            <div className="space-y-3">
+              <div
+                className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#161616] border border-white/10 flex items-center justify-center p-3 sm:p-4 group select-none"
+                onTouchStart={(e) => {
+                  touchStartXRef.current = e.touches[0]?.clientX ?? null;
                 }}
-                className="w-full h-full object-contain object-center transition-all duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-20 pointer-events-none" />
+                onTouchEnd={(e) => {
+                  if (touchStartXRef.current === null || productImages.length <= 1) return;
+                  const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+                  const diff = touchStartXRef.current - endX;
+                  if (Math.abs(diff) > 35) {
+                    if (diff > 0) goToNextPhoto();
+                    else goToPrevPhoto();
+                  }
+                  touchStartXRef.current = null;
+                }}
+              >
+                <img
+                  src={productImages[activePhotoIndex] || '/hero-backdrop-hd.jpg'}
+                  alt={`${product.name} - Photo ${activePhotoIndex + 1}`}
+                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = '/hero-backdrop-hd.jpg';
+                  }}
+                  className="w-full h-full object-contain object-center transition-all duration-300"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent opacity-20 pointer-events-none" />
 
-              <span className="absolute bottom-3 left-3 px-3 py-1 rounded-md bg-black/70 backdrop-blur-md border border-white/10 font-mono text-[10px] uppercase tracking-wider text-neutral-300 pointer-events-none">
-                {product.cat}
-              </span>
+                {productImages.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={goToPrevPhoto}
+                      aria-label="Previous photo"
+                      className="absolute left-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/65 hover:bg-[#e50914] text-white border border-white/15 backdrop-blur-md transition-all"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={goToNextPhoto}
+                      aria-label="Next photo"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/65 hover:bg-[#e50914] text-white border border-white/15 backdrop-blur-md transition-all"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+
+                    <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md border border-white/10 font-mono text-[10px] text-neutral-200 pointer-events-none">
+                      {activePhotoIndex + 1} / {productImages.length}
+                    </span>
+
+                    <div className="absolute bottom-3 right-3 flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10">
+                      {productImages.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setActivePhotoIndex(idx)}
+                          aria-label={`View photo ${idx + 1}`}
+                          className={`h-1.5 rounded-full transition-all ${
+                            idx === activePhotoIndex ? 'w-4 bg-[#e50914]' : 'w-1.5 bg-white/40 hover:bg-white/70'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                <span className="absolute bottom-3 left-3 px-3 py-1 rounded-md bg-black/70 backdrop-blur-md border border-white/10 font-mono text-[10px] uppercase tracking-wider text-neutral-300 pointer-events-none">
+                  {product.cat}
+                </span>
+              </div>
+
+              {productImages.length > 1 && (
+                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                  {productImages.map((imgSrc, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setActivePhotoIndex(idx)}
+                      className={`w-16 h-12 rounded-xl overflow-hidden bg-[#161616] border-2 p-0.5 shrink-0 transition-all ${
+                        idx === activePhotoIndex
+                          ? 'border-[#e50914]'
+                          : 'border-white/10 hover:border-white/30 opacity-70 hover:opacity-100'
+                      }`}
+                    >
+                      <img
+                        src={imgSrc}
+                        alt={`${product.name} thumbnail ${idx + 1}`}
+                        className="w-full h-full object-contain"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = '/hero-backdrop-hd.jpg';
+                        }}
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Product Details & Actions */}

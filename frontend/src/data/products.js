@@ -212,6 +212,21 @@ products.forEach((p) => {
   liveProductMap.set(p.id, { ...p });
 });
 
+function normalizeProductImages(item, existing = {}) {
+  const rawList = Array.isArray(item.images) && item.images.length > 0
+    ? item.images
+    : Array.isArray(existing.images) && existing.images.length > 0
+    ? existing.images
+    : [item.imageUrl || item.image || existing.imageUrl || existing.image || '/hero-backdrop-hd.jpg'];
+  const cleaned = rawList.map((s) => (typeof s === 'string' ? s.trim() : '')).filter(Boolean);
+  const images = cleaned.length > 0 ? cleaned : ['/hero-backdrop-hd.jpg'];
+  return {
+    image: images[0],
+    imageUrl: images[0],
+    images
+  };
+}
+
 /**
  * Hydrates or batch updates the live product catalog from database response.
  */
@@ -223,12 +238,12 @@ export function setLiveProducts(list) {
     const priceNum = typeof item.priceInr === 'number'
       ? item.priceInr
       : (!isNaN(Number(item.priceInr)) ? Number(item.priceInr) : (typeof item.price === 'number' ? item.price : existing.price || 0));
+    const imgFields = normalizeProductImages(item, existing);
 
     liveProductMap.set(item.id, {
       ...existing,
       ...item,
-      image: item.imageUrl || item.image || existing.image || '/hero-backdrop-hd.jpg',
-      imageUrl: item.imageUrl || item.image || existing.imageUrl || '/hero-backdrop-hd.jpg',
+      ...imgFields,
       price: priceNum,
       priceInr: priceNum,
       cat: item.category || item.cat || existing.cat || 'General',
@@ -248,12 +263,12 @@ export function updateSingleLiveProduct(item) {
   const priceNum = typeof item.priceInr === 'number'
     ? item.priceInr
     : (!isNaN(Number(item.priceInr)) ? Number(item.priceInr) : (typeof item.price === 'number' ? item.price : existing.price || 0));
+  const imgFields = normalizeProductImages(item, existing);
 
   const updated = {
     ...existing,
     ...item,
-    image: item.imageUrl || item.image || existing.image || '/hero-backdrop-hd.jpg',
-    imageUrl: item.imageUrl || item.image || existing.imageUrl || '/hero-backdrop-hd.jpg',
+    ...imgFields,
     price: priceNum,
     priceInr: priceNum,
     cat: item.category || item.cat || existing.cat || 'General',

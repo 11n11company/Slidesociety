@@ -51,7 +51,9 @@ export default function AdminProducts({ currentUser }) {
   const [priceInr, setPriceInr] = useState('');
   const [stockQuantity, setStockQuantity] = useState('20');
   const [specDescription, setSpecDescription] = useState('');
-  const [imageUrl, setImageUrl] = useState('');
+  const [images, setImages] = useState(['/hero-backdrop-hd.jpg']);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [imageUrlInput, setImageUrlInput] = useState('');
   const [imageMeta, setImageMeta] = useState(null);
   const [isAvailable, setIsAvailable] = useState(true);
 
@@ -103,7 +105,9 @@ export default function AdminProducts({ currentUser }) {
     setPriceInr('');
     setStockQuantity('20');
     setSpecDescription('');
-    setImageUrl('/hero-backdrop-hd.jpg');
+    setImages(['/hero-backdrop-hd.jpg']);
+    setActiveImageIndex(0);
+    setImageUrlInput('');
     setImageMeta(null);
     setIsAvailable(true);
     setFormError('');
@@ -121,53 +125,97 @@ export default function AdminProducts({ currentUser }) {
     setPriceInr(String(p.priceInr || p.price || ''));
     setStockQuantity(String(p.stockQuantity !== undefined ? p.stockQuantity : 20));
     setSpecDescription(p.specDescription || p.description || '');
-    setImageUrl(p.imageUrl || '/hero-backdrop-hd.jpg');
+    const initialImages = Array.isArray(p.images) && p.images.length > 0
+      ? p.images
+      : [p.imageUrl || '/hero-backdrop-hd.jpg'];
+    setImages(initialImages);
+    setActiveImageIndex(0);
+    setImageUrlInput('');
     setImageMeta(null);
     setIsAvailable(Boolean(p.isAvailable));
     setFormError('');
     setShowModal(true);
   };
 
-  // Handle Direct Image File Upload from device
+  // Handle Multi-Image File Upload from device (up to 8 photos per product)
   const handleImageFileUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (files.length === 0) return;
 
     const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'];
-    if (!validTypes.includes(file.type) && !file.type.startsWith('image/')) {
-      setFormError('Unsupported format. Please upload a PNG, JPG, JPEG, WEBP, or GIF image.');
+    const remainingSlots = 8 - images.filter((u) => u && u !== '/hero-backdrop-hd.jpg').length;
+    if (remainingSlots <= 0) {
+      setFormError('Maximum 8 photos allowed per product. Remove a photo first.');
       return;
     }
 
-    // Limit to 5MB to ensure snappy updates and safe payload sizes
-    if (file.size > 5 * 1024 * 1024) {
-      setFormError('Image size exceeds 5MB limit. Please choose a smaller image.');
-      return;
-    }
-
+    const selectedFiles = files.slice(0, remainingSlots);
     setFormError('');
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      if (event.target?.result) {
-        const result = event.target.result;
-        setImageUrl(result);
 
-        // Read original image dimensions without any destructive downsampling or cropping
-        const tempImg = new window.Image();
-        tempImg.onload = () => {
-          setImageMeta({
-            width: tempImg.naturalWidth,
-            height: tempImg.naturalHeight,
-            ratio: (tempImg.naturalWidth / tempImg.naturalHeight).toFixed(3)
-          });
-        };
-        tempImg.src = result;
+    selectedFiles.forEach((file) => {
+      if (!validTypes.includes(file.type) && !file.type.startsWith('image/')) {
+        setFormError('Unsupported format. Please upload PNG, JPG, JPEG, WEBP, or GIF images.');
+        return;
       }
-    };
-    reader.onerror = () => {
-      setFormError('Failed to read image file from device.');
-    };
-    reader.readAsDataURL(file);
+      if (file.size > 5 * 1024 * 1024) {
+        setFormError('One or more images exceed the 5MB limit. Please choose smaller files.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const result = event.target?.result;
+        if (!result) return;
+        setImages((prev) => {
+          const base = prev.filter((u) => u && u !== '/hero-backdrop-hd.jpg');
+          if (base.length >= 8) return base;
+          const next = [...base, result];
+          setActiveImageIndex(next.length - 1);
+          return next;
+        });
+      };
+      reader.onerror = () => {
+        setFormError('Failed to read image file from device.');
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
+  const handleAddImageUrl = () => {
+    const trimmed = imageUrlInput.trim();
+    if (!trimmed) return;
+    setFormError('');
+    setImages((prev) => {
+      const base = prev.filter((u) => u && u !== '/hero-backdrop-hd.jpg');
+      if (base.length >= 8) {
+        setFormError('Maximum 8 photos allowed per product.');
+        return base;
+      }
+      const next = [...base, trimmed];
+      setActiveImageIndex(next.length - 1);
+      return next;
+    });
+    setImageUrlInput('');
+  };
+
+  const handleRemoveImage = (idx) => {
+    setImages((prev) => {
+      const next = prev.filter((_, i) => i !== idx);
+      setActiveImageIndex((cur) => Math.max(0, Math.min(cur, next.length - 1)));
+      return next;
+    });
+    setImageMeta(null);
+  };
+
+  const handleSetPrimaryImage = (idx) => {
+    if (idx === 0) return;
+    setImages((prev) => {
+      const copy = [...prev];
+      const [chosen] = copy.splice(idx, 1);
+      return [chosen, ...copy];
+    });
+    setActiveImageIndex(0);
   };
 
   // Handle Form Submission
@@ -191,8 +239,9 @@ export default function AdminProducts({ currentUser }) {
       setFormError('Stock quantity cannot be negative.');
       return;
     }
-    if (!imageUrl.trim()) {
-      setFormError('Product image URL or file is required.');
+    const cleanedImages = images.map((u) => u.trim()).filter(Boolean);
+    if (cleanedImages.length === 0) {
+      setFormError('At least one product photo is required.');
       return;
     }
 
@@ -207,7 +256,8 @@ export default function AdminProducts({ currentUser }) {
           priceInr: numPrice,
           stockQuantity: numStock,
           specDescription: specDescription.trim(),
-          imageUrl: imageUrl.trim(),
+          imageUrl: cleanedImages[0],
+          images: cleanedImages,
           isAvailable
         });
         savedProduct = res?.data?.product || {
@@ -217,7 +267,8 @@ export default function AdminProducts({ currentUser }) {
           priceInr: numPrice,
           stockQuantity: numStock,
           specDescription: specDescription.trim(),
-          imageUrl: imageUrl.trim(),
+          imageUrl: cleanedImages[0],
+          images: cleanedImages,
           isAvailable
         };
         setSuccessMsg(`Product '${name}' updated successfully.`);
@@ -233,7 +284,8 @@ export default function AdminProducts({ currentUser }) {
           priceInr: numPrice,
           stockQuantity: numStock,
           specDescription: specDescription.trim() || 'Precision motorsport simulator hardware.',
-          imageUrl: imageUrl.trim(),
+          imageUrl: cleanedImages[0],
+          images: cleanedImages,
           isAvailable
         });
         savedProduct = res?.data?.product || {
@@ -243,7 +295,8 @@ export default function AdminProducts({ currentUser }) {
           priceInr: numPrice,
           stockQuantity: numStock,
           specDescription: specDescription.trim(),
-          imageUrl: imageUrl.trim(),
+          imageUrl: cleanedImages[0],
+          images: cleanedImages,
           isAvailable
         };
         setSuccessMsg(`New product '${name}' created successfully.`);
@@ -407,14 +460,21 @@ export default function AdminProducts({ currentUser }) {
                   <tr key={prod.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="py-3.5 px-3">
                       <div className="flex items-center gap-3">
-                        <img
-                          src={prod.imageUrl || '/hero-backdrop-hd.jpg'}
-                          alt={prod.name}
-                          className="w-10 h-10 rounded-lg object-contain object-center bg-slate-100 border border-slate-200 shrink-0 p-0.5"
-                          onError={(e) => {
-                            e.target.src = '/hero-backdrop-hd.jpg';
-                          }}
-                        />
+                        <div className="relative shrink-0">
+                          <img
+                            src={prod.imageUrl || '/hero-backdrop-hd.jpg'}
+                            alt={prod.name}
+                            className="w-10 h-10 rounded-lg object-contain object-center bg-slate-100 border border-slate-200 p-0.5"
+                            onError={(e) => {
+                              e.target.src = '/hero-backdrop-hd.jpg';
+                            }}
+                          />
+                          {Array.isArray(prod.images) && prod.images.length > 1 && (
+                            <span className="absolute -top-1.5 -right-1.5 px-1.5 py-0.2 rounded-full bg-slate-900 text-white text-[9px] font-bold leading-4 shadow-sm">
+                              +{prod.images.length - 1}
+                            </span>
+                          )}
+                        </div>
                         <div className="min-w-0">
                           <div className="font-bold text-slate-900 truncate max-w-xs">{prod.name}</div>
                           <div className="text-xs text-slate-500 truncate">{prod.id}</div>
@@ -613,16 +673,23 @@ export default function AdminProducts({ currentUser }) {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Product Image / Photo
-                </label>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Product Photos ({images.length}/8)
+                  </label>
+                  {images.length > 1 && (
+                    <span className="text-[11px] text-slate-500">
+                      Photo #1 is the cover photo
+                    </span>
+                  )}
+                </div>
 
                 {/* Live Photo Preview Box */}
                 <div className="mb-2 relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 h-48 flex items-center justify-center p-2">
-                  {imageUrl ? (
+                  {images[activeImageIndex] ? (
                     <img
-                      src={imageUrl}
-                      alt="Product preview"
+                      src={images[activeImageIndex]}
+                      alt={`Product preview ${activeImageIndex + 1}`}
                       className="w-full h-full object-contain object-center"
                       onLoad={(e) => {
                         if (e.target.naturalWidth && e.target.naturalHeight) {
@@ -641,40 +708,85 @@ export default function AdminProducts({ currentUser }) {
                   ) : (
                     <div className="flex flex-col items-center justify-center text-slate-400 gap-1.5">
                       <Image className="w-8 h-8 opacity-40" />
-                      <span className="text-xs">No photo selected</span>
+                      <span className="text-xs">No photos selected</span>
                     </div>
                   )}
 
-                  {imageUrl && imageMeta && (
+                  {images[activeImageIndex] && imageMeta && (
                     <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-md border border-slate-200 text-xs font-medium text-slate-700 pointer-events-none shadow-sm">
                       {imageMeta.width} × {imageMeta.height} px ({imageMeta.ratio}:1)
                     </span>
                   )}
 
-                  {imageUrl && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setImageUrl('');
-                        setImageMeta(null);
-                      }}
-                      className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 transition-colors shadow-sm"
-                      title="Clear photo"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
+                  {images[activeImageIndex] && (
+                    <div className="absolute top-2 right-2 flex items-center gap-1.5">
+                      {activeImageIndex > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => handleSetPrimaryImage(activeImageIndex)}
+                          className="px-2 py-1 rounded-lg bg-white/95 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200 text-[10px] font-semibold transition-colors shadow-sm"
+                          title="Make this the main cover photo"
+                        >
+                          Set Cover
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveImage(activeImageIndex)}
+                        className="p-1.5 rounded-lg bg-white/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 transition-colors shadow-sm"
+                        title="Remove this photo"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   )}
                 </div>
 
-                {/* Upload from Device or Paste URL Controls */}
+                {/* Thumbnail Strip */}
+                {images.length > 0 && (
+                  <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-2">
+                    {images.map((imgSrc, idx) => (
+                      <div
+                        key={`${idx}-${imgSrc.slice(0, 24)}`}
+                        onClick={() => {
+                          setActiveImageIndex(idx);
+                          setImageMeta(null);
+                        }}
+                        className={`relative w-14 h-14 rounded-lg border-2 shrink-0 cursor-pointer bg-slate-50 p-0.5 overflow-hidden transition-all ${
+                          idx === activeImageIndex
+                            ? 'border-[#e50914] shadow-sm'
+                            : 'border-slate-200 hover:border-slate-400'
+                        }`}
+                      >
+                        <img
+                          src={imgSrc}
+                          alt={`Thumbnail ${idx + 1}`}
+                          className="w-full h-full object-contain"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = '/hero-backdrop-hd.jpg';
+                          }}
+                        />
+                        {idx === 0 && (
+                          <span className="absolute bottom-0 inset-x-0 bg-slate-900/80 text-white text-[8px] font-bold text-center py-0.5">
+                            COVER
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Upload from Device (Multiple) or Add URL Controls */}
                 <div className="space-y-2">
                   <div>
                     <label className="cursor-pointer flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-semibold text-slate-700 transition-all shadow-sm">
                       <Upload className="w-3.5 h-3.5 text-[#e50914]" />
-                      <span>Upload Photo from Device (PNG / JPG / WEBP)</span>
+                      <span>Upload Photo(s) from Device (Select 1 or Multiple)</span>
                       <input
                         type="file"
                         accept="image/*"
+                        multiple
                         className="hidden"
                         onChange={handleImageFileUpload}
                       />
@@ -683,16 +795,30 @@ export default function AdminProducts({ currentUser }) {
 
                   <div>
                     <label className="block text-xs font-medium text-slate-600 mb-0.5">
-                      Or Direct Image URL / Path
+                      Or Add Photo by Image URL / Path
                     </label>
-                    <input
-                      type="text"
-                      required
-                      value={imageUrl}
-                      onChange={(e) => setImageUrl(e.target.value)}
-                      placeholder="https://... or /hero-backdrop-hd.jpg"
-                      className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#e50914]"
-                    />
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={imageUrlInput}
+                        onChange={(e) => setImageUrlInput(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddImageUrl();
+                          }
+                        }}
+                        placeholder="https://... or /hero-backdrop-hd.jpg"
+                        className="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#e50914]"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleAddImageUrl}
+                        className="px-3 py-2 rounded-xl bg-slate-900 hover:bg-[#e50914] text-white text-xs font-semibold transition-colors shrink-0"
+                      >
+                        + Add URL
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

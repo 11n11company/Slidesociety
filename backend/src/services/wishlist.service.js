@@ -1,5 +1,6 @@
 import { prisma } from '../config/db.js';
 import { logger } from '../utils/logger.js';
+import { attachProductImages } from '../utils/productImages.js';
 
 const PRODUCT_SELECT = {
   id: true,
@@ -35,7 +36,10 @@ export async function getUserWishlist(userId) {
     }
   });
 
-  return items;
+  return items.map((item) => ({
+    ...item,
+    product: attachProductImages(item.product)
+  }));
 }
 
 /**

@@ -1,5 +1,5 @@
-import React from 'react';
-import { Star, Heart, ShoppingCart, Plus } from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { Star, Heart, ShoppingCart, ChevronLeft, ChevronRight } from 'lucide-react';
 import { fmt } from '../data/products';
 
 function ProductCard({
@@ -9,14 +9,38 @@ function ProductCard({
   onToggleWishlist,
   onOpenDetail
 }) {
+  const images = Array.isArray(product.images) && product.images.length > 0
+    ? product.images
+    : [product.image || product.imageUrl || '/hero-backdrop-hd.jpg'];
+  const [imgIdx, setImgIdx] = useState(0);
+  const touchStartX = useRef(null);
+  const safeIdx = imgIdx < images.length ? imgIdx : 0;
+
   return (
     <article className="group bg-[#111111] border border-white/[0.08] hover:border-[#e50914] rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-[#e50914]/15 flex flex-col">
-      {/* Product Image Stage */}
-      <div className="relative aspect-[4/3] bg-[#161616] overflow-hidden flex items-center justify-center p-2.5">
+      {/* Product Image Stage (Swipeable if multiple photos) */}
+      <div
+        className="relative aspect-[4/3] bg-[#161616] overflow-hidden flex items-center justify-center p-2.5 select-none"
+        onTouchStart={(e) => {
+          touchStartX.current = e.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          if (touchStartX.current === null || images.length <= 1) return;
+          const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+          const diff = touchStartX.current - endX;
+          if (Math.abs(diff) > 30) {
+            setImgIdx((cur) =>
+              diff > 0 ? (cur + 1) % images.length : (cur - 1 + images.length) % images.length
+            );
+          }
+          touchStartX.current = null;
+        }}
+      >
         <img
-          src={product.image || product.imageUrl || '/hero-backdrop-hd.jpg'}
+          src={images[safeIdx] || '/hero-backdrop-hd.jpg'}
           alt={product.name}
-          className="w-full h-full object-contain object-center transition-all duration-500 group-hover:scale-105"
+          onClick={() => onOpenDetail(product.id)}
+          className="w-full h-full object-contain object-center transition-all duration-500 group-hover:scale-105 cursor-pointer"
           loading="lazy"
           decoding="async"
           onError={(e) => {
@@ -25,6 +49,49 @@ function ProductCard({
           }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none opacity-30" />
+
+        {images.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setImgIdx((cur) => (cur - 1 + images.length) % images.length);
+              }}
+              aria-label="Previous product photo"
+              className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-black/65 hover:bg-[#e50914] text-white border border-white/15 opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setImgIdx((cur) => (cur + 1) % images.length);
+              }}
+              aria-label="Next product photo"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-black/65 hover:bg-[#e50914] text-white border border-white/15 opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+            <div className="absolute bottom-3 right-3 flex items-center gap-1 px-1.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/10">
+              {images.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setImgIdx(i);
+                  }}
+                  aria-label={`Photo ${i + 1}`}
+                  className={`h-1.5 rounded-full transition-all ${
+                    i === safeIdx ? 'w-3.5 bg-[#e50914]' : 'w-1.5 bg-white/40'
+                  }`}
+                />
+              ))}
+            </div>
+          </>
+        )}
 
         {/* Wishlist Button */}
         <button

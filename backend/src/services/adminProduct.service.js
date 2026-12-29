@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { prisma } from '../config/db.js';
 import { logger } from '../utils/logger.js';
+import {
+  attachProductImages,
+  serializeProductImages
+} from '../utils/productImages.js';
 
 export const createProductSchema = z.object({
   id: z.string().trim().min(2, 'Slug ID must be at least 2 characters').regex(/^[a-z0-9-]+$/, 'Slug ID must be lowercase alphanumeric with hyphens'),
@@ -17,6 +21,7 @@ export const createProductSchema = z.object({
   isAvailable: z.boolean().default(true),
   isFeatured: z.boolean().default(false),
   imageUrl: z.string().trim().min(1, 'Product image URL is required').optional(),
+  images: z.array(z.string().trim().min(1)).max(8, 'Maximum 8 product photos allowed').optional(),
   specs: z.any().optional(),
   features: z.any().optional(),
   rating: z.number().min(1).max(5).default(5.0)
@@ -31,7 +36,7 @@ export const createProductSchema = z.object({
     name,
     priceInr,
     specDescription,
-    imageUrl: data.imageUrl || '/hero-backdrop-hd.jpg'
+    imageUrl: serializeProductImages(data.images, data.imageUrl)
   };
 });
 
@@ -49,6 +54,7 @@ export const updateProductSchema = z.object({
   isAvailable: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
   imageUrl: z.string().trim().min(1).optional(),
+  images: z.array(z.string().trim().min(1)).max(8, 'Maximum 8 product photos allowed').optional(),
   specs: z.any().optional(),
   features: z.any().optional(),
   rating: z.number().min(1).max(5).optional()
@@ -57,6 +63,9 @@ export const updateProductSchema = z.object({
   if (data.title && !data.name) res.name = data.title;
   if (data.price !== undefined && data.priceInr === undefined) res.priceInr = data.price;
   if (data.description && !data.specDescription) res.specDescription = data.description;
+  if (data.images !== undefined) {
+    res.imageUrl = serializeProductImages(data.images, data.imageUrl);
+  }
   return res;
 });
 
@@ -69,21 +78,22 @@ export const updateStockSchema = z.object({
 
 export function formatAdminProduct(prod) {
   if (!prod) return null;
-  const reserved = prod.reservedQuantity || 0;
-  const available = Math.max(0, prod.stockQuantity - reserved);
+  const normalized = attachProductImages(prod);
+  const reserved = normalized.reservedQuantity || 0;
+  const available = Math.max(0, normalized.stockQuantity - reserved);
   return {
-    ...prod,
-    price: Number(prod.priceInr),
-    priceInr: Number(prod.priceInr),
-    title: prod.name,
-    name: prod.name,
-    description: prod.specDescription,
-    specDescription: prod.specDescription,
-    physicalStock: prod.stockQuantity,
+    ...normalized,
+    price: Number(normalized.priceInr),
+    priceInr: Number(normalized.priceInr),
+    title: normalized.name,
+    name: normalized.name,
+    description: normalized.specDescription,
+    specDescription: normalized.specDescription,
+    physicalStock: normalized.stockQuantity,
     reservedQuantity: reserved,
     availableStock: available,
     availableQuantity: available,
-    orderCount: prod._count?.orderItems !== undefined ? prod._count.orderItems : undefined
+    orderCount: normalized._count?.orderItems !== undefined ? normalized._count.orderItems : undefined
   };
 }
 

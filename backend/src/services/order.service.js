@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import { prisma } from '../config/db.js';
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
+import { getPrimaryProductImage } from '../utils/productImages.js';
 import {
   reserveStockForOrder,
   releaseReservationForOrder,
@@ -268,7 +269,7 @@ export async function createCustomerOrder(userId, input) {
       productId: product.id,
       productName: product.name,
       productCategory: product.category,
-      productImageUrl: product.imageUrl,
+      productImageUrl: getPrimaryProductImage(product.imageUrl),
       unitPrice,
       quantity: cartItem.quantity,
       lineTotal,
@@ -868,7 +869,8 @@ export async function updateOrderFareAndItems(orderId, { items, shippingAmount, 
 
     const productName = it.productName || prod?.name || 'Custom Hardware Component';
     const productCategory = it.productCategory || prod?.category || 'Hardware';
-    const productImageUrl = it.productImageUrl || prod?.imageUrl || null;
+    const rawImg = it.productImageUrl || prod?.imageUrl || null;
+    const productImageUrl = rawImg ? getPrimaryProductImage(rawImg) : null;
     const lineTotal = unitPrice * qty;
 
     subtotal += lineTotal;

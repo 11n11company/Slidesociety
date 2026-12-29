@@ -1,4 +1,5 @@
 import { prisma } from '../config/db.js';
+import { attachProductImages } from '../utils/productImages.js';
 import { logger } from '../utils/logger.js';
 
 /**
@@ -151,7 +152,12 @@ export async function getUserCartDetails(userId) {
   let totalCount = 0;
   let subtotalInr = 0;
 
-  for (const item of cart.items) {
+  const normalizedItems = cart.items.map((item) => ({
+    ...item,
+    product: attachProductImages(item.product)
+  }));
+
+  for (const item of normalizedItems) {
     cartMap[item.productId] = (cartMap[item.productId] || 0) + item.quantity;
     totalCount += item.quantity;
     subtotalInr += Number(item.product.priceInr) * item.quantity;
@@ -159,7 +165,7 @@ export async function getUserCartDetails(userId) {
 
   return {
     cartId: cart.id,
-    items: cart.items,
+    items: normalizedItems,
     cartMap,
     totalCount,
     subtotalInr

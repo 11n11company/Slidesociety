@@ -1,6 +1,7 @@
 import { prisma, getDatabaseStatus } from '../config/db.js';
 import { logger } from '../utils/logger.js';
 import { env } from '../config/env.js';
+import { attachProductImages, attachProductImagesList } from '../utils/productImages.js';
 
 // Custom error for production database outage
 class DatabaseUnavailableError extends Error {
@@ -122,7 +123,7 @@ export async function getAllProducts({
         });
 
         return {
-          products: dbProducts,
+          products: attachProductImagesList(dbProducts),
           totalCount,
           pagination: {
             page: p,
@@ -135,7 +136,7 @@ export async function getAllProducts({
 
       const dbProducts = await prisma.product.findMany({ where, orderBy, select });
       return {
-        products: dbProducts,
+        products: attachProductImagesList(dbProducts),
         totalCount: dbProducts.length
       };
     } catch (err) {
@@ -189,7 +190,7 @@ export async function getAllProducts({
   if (isPaginated) {
     const paginatedList = list.slice((p - 1) * l, p * l);
     return {
-      products: paginatedList,
+      products: attachProductImagesList(paginatedList),
       totalCount,
       pagination: {
         page: p,
@@ -201,7 +202,7 @@ export async function getAllProducts({
   }
 
   return {
-    products: list,
+    products: attachProductImagesList(list),
     totalCount
   };
 }
@@ -210,7 +211,7 @@ export async function getProductById(id) {
   if (getDatabaseStatus() && prisma) {
     try {
       const found = await prisma.product.findUnique({ where: { id } });
-      if (found) return found;
+      if (found) return attachProductImages(found);
     } catch (err) {
       if (env.NODE_ENV === 'production') {
         throw new DatabaseUnavailableError(`PostgreSQL query for product ${id} failed in production`);
@@ -223,7 +224,8 @@ export async function getProductById(id) {
     throw new DatabaseUnavailableError('PostgreSQL is offline in production environment');
   }
 
-  return FALLBACK_PRODUCTS.find((p) => p.id === id) || null;
+  const fallback = FALLBACK_PRODUCTS.find((p) => p.id === id) || null;
+  return fallback ? attachProductImages(fallback) : null;
 }
 
 export async function getAllCategories() {
