@@ -137,8 +137,51 @@ export default function AdminProducts({ currentUser }) {
     setShowModal(true);
   };
 
+  // Compress uploaded photo cleanly (max 1200px, WebP/JPEG) so multi-photo saves stay fast and under proxy limits
+  const compressImageToDataUrl = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Failed to read image file from device.'));
+      reader.onload = (event) => {
+        const rawDataUrl = event.target?.result;
+        if (!rawDataUrl) return reject(new Error('Empty image file.'));
+        if (file.type === 'image/svg+xml' || file.type === 'image/gif') {
+          return resolve(rawDataUrl);
+        }
+
+        const img = new window.Image();
+        img.onerror = () => resolve(rawDataUrl);
+        img.onload = () => {
+          const maxDim = 1200;
+          let { naturalWidth: w, naturalHeight: h } = img;
+          if (w > maxDim || h > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return resolve(rawDataUrl);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          // Keep transparency for PNG if small, otherwise WebP/JPEG
+          const compressed =
+            file.type === 'image/png'
+              ? canvas.toDataURL('image/webp', 0.85)
+              : canvas.toDataURL('image/jpeg', 0.82);
+
+          resolve(compressed && compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
+        };
+        img.src = rawDataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+
   // Handle Multi-Image File Upload from device (up to 8 photos per product)
-  const handleImageFileUpload = (e) => {
+  const handleImageFileUpload = async (e) => {
     const files = Array.from(e.target.files || []);
     e.target.value = '';
     if (files.length === 0) return;
@@ -153,20 +196,18 @@ export default function AdminProducts({ currentUser }) {
     const selectedFiles = files.slice(0, remainingSlots);
     setFormError('');
 
-    selectedFiles.forEach((file) => {
+    for (const file of selectedFiles) {
       if (!validTypes.includes(file.type) && !file.type.startsWith('image/')) {
         setFormError('Unsupported format. Please upload PNG, JPG, JPEG, WEBP, or GIF images.');
-        return;
+        continue;
       }
-      if (file.size > 5 * 1024 * 1024) {
-        setFormError('One or more images exceed the 5MB limit. Please choose smaller files.');
-        return;
+      if (file.size > 10 * 1024 * 1024) {
+        setFormError('One or more images exceed the 10MB limit. Please choose smaller files.');
+        continue;
       }
 
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const result = event.target?.result;
-        if (!result) return;
+      try {
+        const result = await compressImageToDataUrl(file);
         setImages((prev) => {
           const base = prev.filter((u) => u && u !== '/hero-backdrop-hd.jpg');
           if (base.length >= 8) return base;
@@ -174,12 +215,10 @@ export default function AdminProducts({ currentUser }) {
           setActiveImageIndex(next.length - 1);
           return next;
         });
-      };
-      reader.onerror = () => {
-        setFormError('Failed to read image file from device.');
-      };
-      reader.readAsDataURL(file);
-    });
+      } catch (err) {
+        setFormError(err.message || 'Failed to process image file.');
+      }
+    }
   };
 
   const handleAddImageUrl = () => {

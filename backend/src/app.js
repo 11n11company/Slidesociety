@@ -58,14 +58,14 @@ if (env.NODE_ENV !== 'test') {
 app.use(cookieParser(env.COOKIE_SECRET));
 app.use(
   express.json({
-    limit: '10mb',
+    limit: '25mb',
     verify: (req, res, buf) => {
       // Preserve raw request body buffer for signed webhook verification (Razorpay)
       req.rawBody = buf;
     }
   })
 );
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
 // 5. Realtime Broadcast, CSRF Origin/Referer Protection & API Routes
 app.use('/api', realtimeMutationMiddleware, csrfProtection, apiRoutes);
