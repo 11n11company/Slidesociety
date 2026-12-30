@@ -80,15 +80,15 @@ export default function AdminLayout({
       )}
 
       {/* ======================================================== */}
-      {/* SIDEBAR (Desktop Fixed, Mobile Slide-out Drawer)         */}
+      {/* SIDEBAR (Fixed to viewport on Desktop & Mobile Drawer)   */}
       {/* ======================================================== */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 bottom-0 z-50 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transition-transform duration-300 ease-in-out ${
+        className={`fixed inset-y-0 left-0 z-50 w-64 h-screen h-dvh bg-white border-r border-slate-200 flex flex-col transition-transform duration-300 ease-in-out ${
           mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        } h-screen`}
+        }`}
       >
         {/* Brand Header */}
-        <div className="p-5 border-b border-slate-200">
+        <div className="p-5 border-b border-slate-200 shrink-0">
           <div className="flex items-center justify-between">
             <div>
               <img
@@ -110,8 +110,8 @@ export default function AdminLayout({
           </div>
         </div>
 
-        {/* Navigation Items (The 7 strictly required links) */}
-        <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
+        {/* Navigation Items */}
+        <nav className="flex-1 min-h-0 py-4 px-3 space-y-1 overflow-y-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = currentRoute === item.id;
@@ -134,7 +134,7 @@ export default function AdminLayout({
         </nav>
 
         {/* Sidebar Footer: Storefront Link, Admin Profile & Sign Out */}
-        <div className="p-4 border-t border-slate-200 bg-slate-50 space-y-3">
+        <div className="p-4 border-t border-slate-200 bg-slate-50 space-y-3 shrink-0">
           {/* Back to Storefront Link */}
           <button
             type="button"
@@ -174,7 +174,7 @@ export default function AdminLayout({
       {/* ======================================================== */}
       {/* MAIN VIEWPORT                                            */}
       {/* ======================================================== */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen overflow-x-hidden">
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen lg:pl-64 overflow-x-clip">
         {/* Compact Desktop Header */}
         <header className="hidden lg:flex items-center justify-between px-8 py-4 bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
           <div className="flex items-center gap-3">
