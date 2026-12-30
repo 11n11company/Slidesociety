@@ -419,10 +419,27 @@ export default function ProductDetailModal({
                 </div>
               )}
 
-              <div className="pt-2 flex items-baseline justify-between">
+              <div className="pt-2 flex items-baseline justify-between gap-3 flex-wrap">
                 <div>
-                  <div className="text-[10px] font-mono uppercase text-neutral-400">Price</div>
-                  <div className="text-2xl font-black text-white font-mono">{fmt(product.price)}</div>
+                  {Number(product.originalPriceInr) > Number(product.price) ? (
+                    <>
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-[10px] font-mono uppercase text-neutral-400">Offer Price</span>
+                        <span className="px-2 py-0.5 rounded bg-[#e50914]/15 text-[#ff4d58] font-mono text-[10px] font-bold uppercase tracking-wider">
+                          {Math.round(((Number(product.originalPriceInr) - Number(product.price)) / Number(product.originalPriceInr)) * 100)}% OFF
+                        </span>
+                      </div>
+                      <div className="flex items-baseline gap-2.5 flex-wrap">
+                        <span className="text-2xl font-black text-white font-mono">{fmt(product.price)}</span>
+                        <span className="text-sm font-mono text-neutral-500 line-through">{fmt(product.originalPriceInr)}</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="text-[10px] font-mono uppercase text-neutral-400">Price</div>
+                      <div className="text-2xl font-black text-white font-mono">{fmt(product.price)}</div>
+                    </>
+                  )}
                   {product.priceEur && (
                     <div className="text-xs text-neutral-500 font-mono">{product.priceEur} approx</div>
                   )}

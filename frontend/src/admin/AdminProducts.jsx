@@ -49,6 +49,7 @@ export default function AdminProducts({ currentUser, isActive = true }) {
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Cockpit frames');
   const [priceInr, setPriceInr] = useState('');
+  const [originalPriceInr, setOriginalPriceInr] = useState('');
   const [stockQuantity, setStockQuantity] = useState('20');
   const [specDescription, setSpecDescription] = useState('');
   const [images, setImages] = useState(['/hero-backdrop-hd.jpg']);
@@ -132,6 +133,7 @@ export default function AdminProducts({ currentUser, isActive = true }) {
     setName('');
     setCategory('Cockpit frames');
     setPriceInr('');
+    setOriginalPriceInr('');
     setStockQuantity('20');
     setSpecDescription('');
     setImages(['/hero-backdrop-hd.jpg']);
@@ -152,6 +154,11 @@ export default function AdminProducts({ currentUser, isActive = true }) {
     setName(p.name || p.title || '');
     setCategory(p.category || 'Cockpit frames');
     setPriceInr(String(p.priceInr || p.price || ''));
+    setOriginalPriceInr(
+      p.originalPriceInr !== null && p.originalPriceInr !== undefined && Number(p.originalPriceInr) > 0
+        ? String(p.originalPriceInr)
+        : ''
+    );
     setStockQuantity(String(p.stockQuantity !== undefined ? p.stockQuantity : 20));
     setSpecDescription(p.specDescription || p.description || '');
     const initialImages = Array.isArray(p.images) && p.images.length > 0
@@ -299,8 +306,20 @@ export default function AdminProducts({ currentUser, isActive = true }) {
     }
     const numPrice = Number(priceInr);
     if (isNaN(numPrice) || numPrice <= 0) {
-      setFormError('Price must be greater than zero.');
+      setFormError('Current / offer price must be greater than zero.');
       return;
+    }
+    const trimmedOriginal = originalPriceInr.trim();
+    const numOriginalPrice = trimmedOriginal !== '' ? Number(trimmedOriginal) : null;
+    if (numOriginalPrice !== null) {
+      if (isNaN(numOriginalPrice) || numOriginalPrice <= 0) {
+        setFormError('Normal / MRP price must be greater than zero.');
+        return;
+      }
+      if (numOriginalPrice < numPrice) {
+        setFormError('Normal / MRP price must be greater than or equal to the current offer price.');
+        return;
+      }
     }
     const numStock = parseInt(stockQuantity, 10);
     if (isNaN(numStock) || numStock < 0) {
@@ -322,6 +341,7 @@ export default function AdminProducts({ currentUser, isActive = true }) {
           name: name.trim(),
           category: category.trim(),
           priceInr: numPrice,
+          originalPriceInr: numOriginalPrice,
           stockQuantity: numStock,
           specDescription: specDescription.trim(),
           imageUrl: cleanedImages[0],
@@ -333,6 +353,7 @@ export default function AdminProducts({ currentUser, isActive = true }) {
           name: name.trim(),
           category: category.trim(),
           priceInr: numPrice,
+          originalPriceInr: numOriginalPrice,
           stockQuantity: numStock,
           specDescription: specDescription.trim(),
           imageUrl: cleanedImages[0],
@@ -350,6 +371,7 @@ export default function AdminProducts({ currentUser, isActive = true }) {
           name: name.trim(),
           category: category.trim(),
           priceInr: numPrice,
+          originalPriceInr: numOriginalPrice,
           stockQuantity: numStock,
           specDescription: specDescription.trim() || 'Precision motorsport simulator hardware.',
           imageUrl: cleanedImages[0],
@@ -361,6 +383,7 @@ export default function AdminProducts({ currentUser, isActive = true }) {
           name: name.trim(),
           category: category.trim(),
           priceInr: numPrice,
+          originalPriceInr: numOriginalPrice,
           stockQuantity: numStock,
           specDescription: specDescription.trim(),
           imageUrl: cleanedImages[0],
@@ -547,7 +570,17 @@ export default function AdminProducts({ currentUser, isActive = true }) {
                       {prod.category}
                     </td>
                     <td className="py-3.5 px-3 font-bold text-slate-900">
-                      {fmt(prod.priceInr || prod.price)}
+                      <div>{fmt(prod.priceInr || prod.price)}</div>
+                      {Number(prod.originalPriceInr) > Number(prod.priceInr || prod.price) && (
+                        <div className="flex items-center gap-1.5 mt-0.5">
+                          <span className="text-[11px] font-normal text-slate-400 line-through">
+                            {fmt(prod.originalPriceInr)}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded bg-rose-50 text-[#e50914] text-[9px] font-bold">
+                            {Math.round(((Number(prod.originalPriceInr) - Number(prod.priceInr || prod.price)) / Number(prod.originalPriceInr)) * 100)}% OFF
+                          </span>
+                        </div>
+                      )}
                     </td>
                     <td className="py-3.5 px-3 text-xs">
                       <span className={prod.stockQuantity <= 0 ? 'text-rose-600 font-bold' : prod.stockQuantity <= 5 ? 'text-amber-600 font-bold' : 'text-slate-600'}>
@@ -685,8 +718,25 @@ export default function AdminProducts({ currentUser, isActive = true }) {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Price (INR ₹)
+                    Normal / MRP Price (₹, Optional)
                   </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="1"
+                    value={originalPriceInr}
+                    onChange={(e) => setOriginalPriceInr(e.target.value)}
+                    placeholder="Leave empty for no offer"
+                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#e50914]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Current / Offer Price (INR ₹)
+                </label>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                   <input
                     type="number"
                     step="0.01"
@@ -694,9 +744,18 @@ export default function AdminProducts({ currentUser, isActive = true }) {
                     required
                     value={priceInr}
                     onChange={(e) => setPriceInr(e.target.value)}
-                    placeholder="e.g. 48999"
-                    className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#e50914]"
+                    placeholder="e.g. 11000"
+                    className="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#e50914]"
                   />
+                  {originalPriceInr.trim() !== '' && Number(originalPriceInr) > Number(priceInr) && Number(priceInr) > 0 && (
+                    <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs shrink-0">
+                      <span className="text-slate-400 line-through font-medium">{fmt(Number(originalPriceInr))}</span>
+                      <span className="font-bold text-slate-900">{fmt(Number(priceInr))}</span>
+                      <span className="px-1.5 py-0.5 rounded bg-[#e50914] text-white text-[10px] font-bold">
+                        {Math.round(((Number(originalPriceInr) - Number(priceInr)) / Number(originalPriceInr)) * 100)}% OFF
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
 

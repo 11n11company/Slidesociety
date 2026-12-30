@@ -147,10 +147,31 @@ function ProductCard({
         {/* Bottom Price & Add to Cart */}
         <div className="pt-4 border-t border-white/[0.08] flex items-center justify-between gap-3">
           <div>
-            <div className="text-[10px] font-mono uppercase text-neutral-400">Price</div>
-            <div className="text-base sm:text-lg font-black text-white font-mono">
-              {fmt(product.price)}
-            </div>
+            {Number(product.originalPriceInr) > Number(product.price) ? (
+              <>
+                <div className="flex items-center gap-1.5 mb-0.5">
+                  <span className="text-[10px] font-mono uppercase text-neutral-400">Offer</span>
+                  <span className="px-1.5 py-0.5 rounded bg-[#e50914]/15 text-[#ff4d58] font-mono text-[9px] font-bold uppercase tracking-wider">
+                    {Math.round(((Number(product.originalPriceInr) - Number(product.price)) / Number(product.originalPriceInr)) * 100)}% OFF
+                  </span>
+                </div>
+                <div className="flex items-baseline gap-2 flex-wrap">
+                  <span className="text-base sm:text-lg font-black text-white font-mono">
+                    {fmt(product.price)}
+                  </span>
+                  <span className="text-xs font-mono text-neutral-500 line-through">
+                    {fmt(product.originalPriceInr)}
+                  </span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="text-[10px] font-mono uppercase text-neutral-400">Price</div>
+                <div className="text-base sm:text-lg font-black text-white font-mono">
+                  {fmt(product.price)}
+                </div>
+              </>
+            )}
           </div>
 
           <button

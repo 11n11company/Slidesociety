@@ -17,7 +17,11 @@ export function normalizeProduct(p) {
   const priceNum = typeof p.priceInr === 'number' 
     ? p.priceInr 
     : (typeof p.price === 'number' ? p.price : parseFloat(p.priceInr || p.price || 0));
-
+  const rawOriginal = p.originalPriceInr ?? p.originalPrice;
+  const originalNum = rawOriginal !== null && rawOriginal !== undefined && rawOriginal !== ''
+    ? Number(rawOriginal)
+    : null;
+  const hasOffer = Number.isFinite(originalNum) && originalNum > priceNum && priceNum > 0;
   const resolvedImages = Array.isArray(p.images)
     ? p.images.map(resolveApiMediaUrl)
     : undefined;
@@ -31,6 +35,9 @@ export function normalizeProduct(p) {
     category: p.category || p.cat || 'General',
     price: priceNum,
     priceInr: priceNum,
+    originalPrice: Number.isFinite(originalNum) && originalNum > 0 ? originalNum : null,
+    originalPriceInr: Number.isFinite(originalNum) && originalNum > 0 ? originalNum : null,
+    discountPercent: hasOffer ? Math.round(((originalNum - priceNum) / originalNum) * 100) : 0,
     priceEur: p.priceEurDisplay || p.priceEur || '',
     priceEurDisplay: p.priceEurDisplay || p.priceEur || '',
     spec: p.specDescription || p.spec || '',

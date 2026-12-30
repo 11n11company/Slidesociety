@@ -16,6 +16,17 @@ async function startServer() {
   // Verify database connection status
   await checkDatabaseConnection();
 
+  // Safe idempotent schema ensure for optional offer pricing column
+  if (prisma) {
+    try {
+      await prisma.$executeRawUnsafe(
+        'ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "originalPriceInr" DECIMAL(12, 2);'
+      );
+    } catch (err) {
+      logger.warn(`Schema check for Product.originalPriceInr skipped: ${err.message}`);
+    }
+  }
+
   const server = app.listen(env.PORT, () => {
     logger.info(`========================================================`);
     logger.info(`Slidesociety Backend API Server is running!`);

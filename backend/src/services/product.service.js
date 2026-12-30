@@ -36,6 +36,21 @@ export const FALLBACK_CATEGORIES = [
 
 export const FALLBACK_PRODUCTS = [];
 
+function attachPricingFields(product) {
+  if (!product) return product;
+  const current = Number(product.priceInr ?? product.price ?? 0);
+  const originalRaw = product.originalPriceInr;
+  const original = originalRaw !== null && originalRaw !== undefined && originalRaw !== ''
+    ? Number(originalRaw)
+    : null;
+  const hasOffer = Number.isFinite(original) && original > current && current > 0;
+  return {
+    ...product,
+    originalPriceInr: Number.isFinite(original) && original > 0 ? original : null,
+    discountPercent: hasOffer ? Math.round(((original - current) / original) * 100) : 0
+  };
+}
+
 export async function getAllProducts({
   category,
   search,
@@ -108,6 +123,7 @@ export async function getAllProducts({
         name: true,
         category: true,
         priceInr: true,
+        originalPriceInr: true,
         priceEurDisplay: true,
         specDescription: true,
         compatibilityNotes: true,
@@ -130,7 +146,7 @@ export async function getAllProducts({
         });
 
         return {
-          products: attachProductImagesList(dbProducts, { externalizeDataUris: true }),
+          products: attachProductImagesList(dbProducts, { externalizeDataUris: true }).map(attachPricingFields),
           totalCount,
           pagination: {
             page: p,
@@ -143,7 +159,7 @@ export async function getAllProducts({
 
       const dbProducts = await prisma.product.findMany({ where, orderBy, select });
       return {
-        products: attachProductImagesList(dbProducts, { externalizeDataUris: true }),
+        products: attachProductImagesList(dbProducts, { externalizeDataUris: true }).map(attachPricingFields),
         totalCount: dbProducts.length
       };
     } catch (err) {
@@ -218,7 +234,7 @@ export async function getProductById(id) {
   if (getDatabaseStatus() && prisma) {
     try {
       const found = await prisma.product.findUnique({ where: { id } });
-      if (found) return attachProductImages(found, { externalizeDataUris: true });
+      if (found) return attachPricingFields(attachProductImages(found, { externalizeDataUris: true }));
     } catch (err) {
       if (env.NODE_ENV === 'production') {
         throw new DatabaseUnavailableError(`PostgreSQL query for product ${id} failed in production`);

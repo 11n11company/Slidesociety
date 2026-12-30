@@ -21,6 +21,10 @@ export const createProductSchema = z.object({
   category: z.string().trim().min(2, 'Category must be specified'),
   priceInr: z.number().positive('Price must be greater than zero').optional(),
   price: z.number().positive('Price must be greater than zero').optional(),
+  originalPriceInr: z.preprocess(
+    (v) => (v === '' || v === undefined ? undefined : v === null ? null : Number(v)),
+    z.number().positive('Normal price must be greater than zero').nullable().optional()
+  ),
   priceEurDisplay: z.string().trim().optional(),
   specDescription: z.string().trim().optional(),
   description: z.string().trim().optional(),
@@ -39,10 +43,18 @@ export const createProductSchema = z.object({
   const specDescription = data.specDescription || data.description || '';
   if (!name) throw new Error('Product name or title is required');
   if (priceInr === undefined || priceInr <= 0) throw new Error('Price must be greater than zero');
+  const originalPriceInr =
+    data.originalPriceInr !== undefined && data.originalPriceInr !== null
+      ? data.originalPriceInr
+      : null;
+  if (originalPriceInr !== null && originalPriceInr < priceInr) {
+    throw new Error('Normal / MRP price must be greater than or equal to the current offer price');
+  }
   return {
     ...data,
     name,
     priceInr,
+    originalPriceInr,
     specDescription,
     imageUrl: serializeProductImages(data.images, data.imageUrl)
   };
@@ -54,6 +66,10 @@ export const updateProductSchema = z.object({
   category: z.string().trim().min(2).optional(),
   priceInr: z.number().positive('Price must be greater than zero').optional(),
   price: z.number().positive('Price must be greater than zero').optional(),
+  originalPriceInr: z.preprocess(
+    (v) => (v === '' || v === undefined ? undefined : v === null ? null : Number(v)),
+    z.number().positive('Normal price must be greater than zero').nullable().optional()
+  ),
   priceEurDisplay: z.string().trim().optional(),
   specDescription: z.string().trim().optional(),
   description: z.string().trim().optional(),
@@ -89,10 +105,19 @@ export function formatAdminProduct(prod) {
   const normalized = attachProductImages(prod, { externalizeDataUris: true });
   const reserved = normalized.reservedQuantity || 0;
   const available = Math.max(0, normalized.stockQuantity - reserved);
+  const currentPrice = Number(normalized.priceInr);
+  const originalPrice =
+    normalized.originalPriceInr !== null && normalized.originalPriceInr !== undefined && normalized.originalPriceInr !== ''
+      ? Number(normalized.originalPriceInr)
+      : null;
+  const hasOffer = Number.isFinite(originalPrice) && originalPrice > currentPrice && currentPrice > 0;
   return {
     ...normalized,
-    price: Number(normalized.priceInr),
-    priceInr: Number(normalized.priceInr),
+    price: currentPrice,
+    priceInr: currentPrice,
+    originalPrice: Number.isFinite(originalPrice) && originalPrice > 0 ? originalPrice : null,
+    originalPriceInr: Number.isFinite(originalPrice) && originalPrice > 0 ? originalPrice : null,
+    discountPercent: hasOffer ? Math.round(((originalPrice - currentPrice) / originalPrice) * 100) : 0,
     title: normalized.name,
     name: normalized.name,
     description: normalized.specDescription,
@@ -264,6 +289,7 @@ export async function createAdminProduct(data) {
       name: validated.name,
       category: validated.category,
       priceInr: validated.priceInr,
+      originalPriceInr: validated.originalPriceInr,
       priceEurDisplay: validated.priceEurDisplay || null,
       specDescription: validated.specDescription,
       compatibilityNotes: validated.compatibilityNotes || null,
@@ -299,6 +325,24 @@ export async function updateAdminProduct(productId, data) {
   if (validated.name !== undefined) updateData.name = validated.name;
   if (validated.category !== undefined) updateData.category = validated.category;
   if (validated.priceInr !== undefined) updateData.priceInr = validated.priceInr;
+  if (validated.originalPriceInr !== undefined) {
+    const effectivePrice = validated.priceInr !== undefined ? validated.priceInr : Number(product.priceInr);
+    if (validated.originalPriceInr !== null && validated.originalPriceInr < effectivePrice) {
+      const error = new Error('Normal / MRP price must be greater than or equal to the current offer price.');
+      error.statusCode = 400;
+      error.code = 'INVALID_OFFER_PRICE';
+      throw error;
+    }
+    updateData.originalPriceInr = validated.originalPriceInr;
+  } else if (
+    validated.priceInr !== undefined &&
+    product.originalPriceInr !== null &&
+    product.originalPriceInr !== undefined &&
+    Number(product.originalPriceInr) < validated.priceInr
+  ) {
+    // If selling price is raised above old MRP, clear the stale MRP
+    updateData.originalPriceInr = null;
+  }
   if (validated.priceEurDisplay !== undefined) updateData.priceEurDisplay = validated.priceEurDisplay;
   if (validated.specDescription !== undefined) updateData.specDescription = validated.specDescription;
   if (validated.compatibilityNotes !== undefined) updateData.compatibilityNotes = validated.compatibilityNotes;

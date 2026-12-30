@@ -238,6 +238,11 @@ export function setLiveProducts(list) {
     const priceNum = typeof item.priceInr === 'number'
       ? item.priceInr
       : (!isNaN(Number(item.priceInr)) ? Number(item.priceInr) : (typeof item.price === 'number' ? item.price : existing.price || 0));
+    const rawOriginal = item.originalPriceInr !== undefined ? item.originalPriceInr : item.originalPrice;
+    const originalNum = rawOriginal === null
+      ? null
+      : (rawOriginal !== undefined && rawOriginal !== '' ? Number(rawOriginal) : (existing.originalPriceInr ?? null));
+    const hasOffer = Number.isFinite(originalNum) && originalNum > priceNum && priceNum > 0;
     const imgFields = normalizeProductImages(item, existing);
 
     liveProductMap.set(item.id, {
@@ -246,6 +251,9 @@ export function setLiveProducts(list) {
       ...imgFields,
       price: priceNum,
       priceInr: priceNum,
+      originalPrice: Number.isFinite(originalNum) && originalNum > 0 ? originalNum : null,
+      originalPriceInr: Number.isFinite(originalNum) && originalNum > 0 ? originalNum : null,
+      discountPercent: hasOffer ? Math.round(((originalNum - priceNum) / originalNum) * 100) : 0,
       cat: item.category || item.cat || existing.cat || 'General',
       category: item.category || item.cat || existing.category || 'General',
       spec: item.specDescription || item.spec || existing.spec || '',
@@ -263,6 +271,11 @@ export function updateSingleLiveProduct(item) {
   const priceNum = typeof item.priceInr === 'number'
     ? item.priceInr
     : (!isNaN(Number(item.priceInr)) ? Number(item.priceInr) : (typeof item.price === 'number' ? item.price : existing.price || 0));
+  const rawOriginal = item.originalPriceInr !== undefined ? item.originalPriceInr : item.originalPrice;
+  const originalNum = rawOriginal === null
+    ? null
+    : (rawOriginal !== undefined && rawOriginal !== '' ? Number(rawOriginal) : (existing.originalPriceInr ?? null));
+  const hasOffer = Number.isFinite(originalNum) && originalNum > priceNum && priceNum > 0;
   const imgFields = normalizeProductImages(item, existing);
 
   const updated = {
@@ -271,6 +284,9 @@ export function updateSingleLiveProduct(item) {
     ...imgFields,
     price: priceNum,
     priceInr: priceNum,
+    originalPrice: Number.isFinite(originalNum) && originalNum > 0 ? originalNum : null,
+    originalPriceInr: Number.isFinite(originalNum) && originalNum > 0 ? originalNum : null,
+    discountPercent: hasOffer ? Math.round(((originalNum - priceNum) / originalNum) * 100) : 0,
     cat: item.category || item.cat || existing.cat || 'General',
     category: item.category || item.cat || existing.category || 'General',
     spec: item.specDescription || item.spec || existing.spec || '',

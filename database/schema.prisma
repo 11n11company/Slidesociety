@@ -122,6 +122,7 @@ model Product {
   name               String
   category           String
   priceInr           Decimal          @db.Decimal(12, 2)
+  originalPriceInr   Decimal?         @db.Decimal(12, 2)
   priceEurDisplay    String?
   specDescription    String           @db.Text
   compatibilityNotes String?          @db.Text
