@@ -3,7 +3,10 @@ import crypto from 'crypto';
 import { prisma } from '../config/db.js';
 import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
-import { getPrimaryProductImage } from '../utils/productImages.js';
+import {
+  getPrimaryProductImage,
+  externalizeProductImageUrls
+} from '../utils/productImages.js';
 import {
   reserveStockForOrder,
   releaseReservationForOrder,
@@ -269,7 +272,11 @@ export async function createCustomerOrder(userId, input) {
       productId: product.id,
       productName: product.name,
       productCategory: product.category,
-      productImageUrl: getPrimaryProductImage(product.imageUrl),
+      productImageUrl: externalizeProductImageUrls(
+        [getPrimaryProductImage(product.imageUrl)],
+        product.id,
+        product.updatedAt ? new Date(product.updatedAt).getTime() : null
+      )[0],
       unitPrice,
       quantity: cartItem.quantity,
       lineTotal,
@@ -870,7 +877,14 @@ export async function updateOrderFareAndItems(orderId, { items, shippingAmount, 
     const productName = it.productName || prod?.name || 'Custom Hardware Component';
     const productCategory = it.productCategory || prod?.category || 'Hardware';
     const rawImg = it.productImageUrl || prod?.imageUrl || null;
-    const productImageUrl = rawImg ? getPrimaryProductImage(rawImg) : null;
+    const primaryImg = rawImg ? getPrimaryProductImage(rawImg) : null;
+    const productImageUrl = primaryImg && prod?.id
+      ? externalizeProductImageUrls(
+          [primaryImg],
+          prod.id,
+          prod.updatedAt ? new Date(prod.updatedAt).getTime() : null
+        )[0]
+      : primaryImg;
     const lineTotal = unitPrice * qty;
 
     subtotal += lineTotal;

@@ -130,7 +130,8 @@ export async function getUserCartDetails(userId) {
               priceEurDisplay: true,
               imageUrl: true,
               isAvailable: true,
-              stockQuantity: true
+              stockQuantity: true,
+              updatedAt: true
             }
           }
         },
@@ -154,7 +155,7 @@ export async function getUserCartDetails(userId) {
 
   const normalizedItems = cart.items.map((item) => ({
     ...item,
-    product: attachProductImages(item.product)
+    product: attachProductImages(item.product, { externalizeDataUris: true })
   }));
 
   for (const item of normalizedItems) {

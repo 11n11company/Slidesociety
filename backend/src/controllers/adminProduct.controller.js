@@ -14,7 +14,7 @@ import {
  */
 export async function listProducts(req, res, next) {
   try {
-    const { page, limit, search, category, isAvailable, sortBy, sortOrder } = req.query;
+    const { page, limit, search, category, isAvailable, sortBy, sortOrder, lite } = req.query;
     const result = await getAdminProducts({
       page,
       limit,
@@ -22,7 +22,8 @@ export async function listProducts(req, res, next) {
       category,
       isAvailable,
       sortBy,
-      sortOrder
+      sortOrder,
+      lite: lite === 'true' || lite === '1'
     });
 
     return res.status(200).json({
@@ -141,6 +142,9 @@ export async function updateProduct(req, res, next) {
 export async function deleteProduct(req, res, next) {
   try {
     const result = await deleteAdminProduct(req.params.id);
+    if (result?.alreadyDeactivated) {
+      res.locals.skipRealtimeBroadcast = true;
+    }
 
     return res.status(200).json({
       success: true,

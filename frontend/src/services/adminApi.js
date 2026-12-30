@@ -169,7 +169,8 @@ export const adminApi = {
     category = '',
     isAvailable = '',
     sortBy = 'createdAt',
-    sortOrder = 'desc'
+    sortOrder = 'desc',
+    lite = false
   } = {}) {
     const params = new URLSearchParams();
     if (page) params.append('page', page);
@@ -179,6 +180,7 @@ export const adminApi = {
     if (isAvailable !== '' && isAvailable !== undefined) params.append('isAvailable', isAvailable);
     if (sortBy) params.append('sortBy', sortBy);
     if (sortOrder) params.append('sortOrder', sortOrder);
+    if (lite) params.append('lite', 'true');
 
     const qs = params.toString();
     const url = `${ADMIN_BASE}/products${qs ? `?${qs}` : ''}`;

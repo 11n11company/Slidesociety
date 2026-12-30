@@ -4,6 +4,30 @@ let ws = null;
 let reconnectTimer = null;
 let backoffMs = 2000;
 let stopped = false;
+let subscriberCount = 0;
+
+const EVENT_MAP = {
+  'products:updated': 'slidesociety:products-updated',
+  'orders:updated': 'slidesociety:orders-updated',
+  'reviews:updated': 'slidesociety:reviews-updated',
+  'customers:updated': 'slidesociety:customers-updated'
+};
+
+const pendingTimers = new Map();
+const pendingPayloads = new Map();
+
+function dispatchCoalesced(eventName, payload) {
+  pendingPayloads.set(eventName, payload);
+  if (pendingTimers.has(eventName)) return;
+
+  const timer = setTimeout(() => {
+    pendingTimers.delete(eventName);
+    const detail = pendingPayloads.get(eventName);
+    pendingPayloads.delete(eventName);
+    window.dispatchEvent(new CustomEvent(eventName, { detail }));
+  }, 250);
+  pendingTimers.set(eventName, timer);
+}
 
 function getWebSocketUrl() {
   if (WS_BASE_URL) {
@@ -18,14 +42,9 @@ function handleMessage(raw) {
   try {
     const msg = JSON.parse(raw);
     if (!msg || !msg.type) return;
-    if (msg.type === 'products:updated') {
-      window.dispatchEvent(new CustomEvent('slidesociety:products-updated', { detail: msg.payload }));
-    } else if (msg.type === 'orders:updated') {
-      window.dispatchEvent(new CustomEvent('slidesociety:orders-updated', { detail: msg.payload }));
-    } else if (msg.type === 'reviews:updated') {
-      window.dispatchEvent(new CustomEvent('slidesociety:reviews-updated', { detail: msg.payload }));
-    } else if (msg.type === 'customers:updated') {
-      window.dispatchEvent(new CustomEvent('slidesociety:customers-updated', { detail: msg.payload }));
+    const eventName = EVENT_MAP[msg.type];
+    if (eventName) {
+      dispatchCoalesced(eventName, msg.payload);
     }
   } catch {
     // Ignore malformed frames
@@ -55,7 +74,7 @@ function connect() {
 
   ws.onclose = () => {
     ws = null;
-    if (!stopped) scheduleReconnect();
+    if (!stopped && subscriberCount > 0) scheduleReconnect();
   };
 
   ws.onerror = () => {
@@ -66,7 +85,7 @@ function connect() {
 }
 
 function scheduleReconnect() {
-  if (stopped || reconnectTimer) return;
+  if (stopped || reconnectTimer || subscriberCount <= 0) return;
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
     backoffMs = Math.min(backoffMs * 1.5, 15000);
@@ -75,14 +94,27 @@ function scheduleReconnect() {
 }
 
 export function initRealtimeClient() {
+  subscriberCount += 1;
   stopped = false;
   connect();
+
+  let released = false;
   return () => {
+    if (released) return;
+    released = true;
+    subscriberCount = Math.max(0, subscriberCount - 1);
+    if (subscriberCount > 0) return;
+
     stopped = true;
     if (reconnectTimer) {
       clearTimeout(reconnectTimer);
       reconnectTimer = null;
     }
+    for (const timer of pendingTimers.values()) {
+      clearTimeout(timer);
+    }
+    pendingTimers.clear();
+    pendingPayloads.clear();
     try {
       ws?.close();
     } catch {}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Package,
   Plus,
@@ -20,7 +20,7 @@ import { adminApi } from '../services/adminApi';
 import { fmt, updateSingleLiveProduct } from '../data/products';
 import StatusBadge from './StatusBadge';
 
-export default function AdminProducts({ currentUser }) {
+export default function AdminProducts({ currentUser, isActive = true }) {
   const [products, setProducts] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 20, totalCount: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
@@ -62,6 +62,16 @@ export default function AdminProducts({ currentUser }) {
   const [deleting, setDeleting] = useState(false);
 
   const isSupport = false;
+  const isActiveRef = useRef(isActive);
+  const dirtyRef = useRef(false);
+  const lastMutationAtRef = useRef(0);
+  const queryRef = useRef({ page: 1, search: '', categoryFilter: 'ALL' });
+
+  queryRef.current = {
+    page: pagination.page || 1,
+    search,
+    categoryFilter
+  };
 
   const loadProducts = async (page = 1, { silent = false } = {}) => {
     if (!silent) setLoading(true);
@@ -70,8 +80,8 @@ export default function AdminProducts({ currentUser }) {
       const res = await adminApi.getProducts({
         page,
         limit: 20,
-        search,
-        category: categoryFilter
+        search: queryRef.current.search,
+        category: queryRef.current.categoryFilter
       });
       setProducts(res?.data?.products || []);
       setPagination(res?.data?.pagination || { page: 1, limit: 20, totalCount: 0, totalPages: 1 });
@@ -83,11 +93,30 @@ export default function AdminProducts({ currentUser }) {
   };
 
   useEffect(() => {
+    isActiveRef.current = isActive;
+    if (isActive && dirtyRef.current) {
+      dirtyRef.current = false;
+      loadProducts(queryRef.current.page, { silent: true });
+    }
+  }, [isActive]);
+
+  useEffect(() => {
     loadProducts(1);
-    const handleLive = () => loadProducts(pagination.page || 1, { silent: true });
+  }, [categoryFilter]);
+
+  useEffect(() => {
+    const handleLive = () => {
+      // Skip immediate WebSocket self-echo right after a local mutation already refreshed
+      if (Date.now() - lastMutationAtRef.current < 1500) return;
+      if (!isActiveRef.current) {
+        dirtyRef.current = true;
+        return;
+      }
+      loadProducts(queryRef.current.page, { silent: true });
+    };
     window.addEventListener('slidesociety:products-updated', handleLive);
     return () => window.removeEventListener('slidesociety:products-updated', handleLive);
-  }, [categoryFilter]);
+  }, []);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -341,14 +370,12 @@ export default function AdminProducts({ currentUser }) {
         setSuccessMsg(`New product '${name}' created successfully.`);
       }
 
-      // Immediately propagate updated product to live memory and dispatch global event
+      // Immediately propagate updated product to live memory (backend WS handles cross-tab sync)
       if (savedProduct) {
         updateSingleLiveProduct(savedProduct);
-        window.dispatchEvent(
-          new CustomEvent('slidesociety:products-updated', { detail: savedProduct })
-        );
       }
 
+      lastMutationAtRef.current = Date.now();
       setShowModal(false);
       loadProducts(pagination.page);
     } catch (err) {
@@ -367,16 +394,12 @@ export default function AdminProducts({ currentUser }) {
     try {
       const res = await adminApi.deleteProduct(productToDelete.id);
       setSuccessMsg(res.message || `Product '${productToDelete.name}' processed successfully.`);
-      
-      // Notify active storefront views
-      window.dispatchEvent(
-        new CustomEvent('slidesociety:products-updated', {
-          detail: { id: productToDelete.id, isAvailable: false }
-        })
-      );
 
       setProductToDelete(null);
-      loadProducts(pagination.page);
+      if (!res?.data?.alreadyDeactivated) {
+        lastMutationAtRef.current = Date.now();
+        loadProducts(pagination.page);
+      }
     } catch (err) {
       setError(err.message || 'Failed to deactivate product.');
     } finally {

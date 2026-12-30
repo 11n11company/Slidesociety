@@ -10,3 +10,10 @@ const isVercelHost =
   typeof window !== 'undefined' && window.location.hostname.endsWith('.vercel.app');
 
 export const API_BASE_URL = isVercelHost ? '' : RAW_API_URL;
+
+export function resolveApiMediaUrl(url) {
+  if (API_BASE_URL && typeof url === 'string' && url.startsWith('/api/')) {
+    return `${API_BASE_URL}${url}`;
+  }
+  return url;
+}

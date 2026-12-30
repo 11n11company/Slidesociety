@@ -3,7 +3,10 @@ import { prisma } from '../config/db.js';
 import { logger } from '../utils/logger.js';
 import {
   attachProductImages,
-  serializeProductImages
+  serializeProductImages,
+  resolveIncomingProductImages,
+  parseProductImages,
+  parseProductImageProxyUrl
 } from '../utils/productImages.js';
 
 export const createProductSchema = z.object({
@@ -78,7 +81,7 @@ export const updateStockSchema = z.object({
 
 export function formatAdminProduct(prod) {
   if (!prod) return null;
-  const normalized = attachProductImages(prod);
+  const normalized = attachProductImages(prod, { externalizeDataUris: true });
   const reserved = normalized.reservedQuantity || 0;
   const available = Math.max(0, normalized.stockQuantity - reserved);
   return {
@@ -107,7 +110,8 @@ export async function getAdminProducts({
   category = null,
   isAvailable = null,
   sortBy = 'createdAt',
-  sortOrder = 'desc'
+  sortOrder = 'desc',
+  lite = false
 } = {}) {
   const p = Math.max(1, parseInt(page, 10) || 1);
   const l = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
@@ -136,6 +140,42 @@ export async function getAdminProducts({
   const validSortFields = ['name', 'priceInr', 'stockQuantity', 'createdAt', 'rating'];
   const sortField = validSortFields.includes(sortBy) ? sortBy : 'createdAt';
   const orderDirection = sortOrder === 'asc' ? 'asc' : 'desc';
+
+  if (lite) {
+    const [products, totalCount] = await Promise.all([
+      prisma.product.findMany({
+        where,
+        skip,
+        take: l,
+        orderBy: { [sortField]: orderDirection },
+        select: {
+          id: true,
+          name: true,
+          category: true,
+          priceInr: true,
+          stockQuantity: true,
+          reservedQuantity: true,
+          isAvailable: true
+        }
+      }),
+      prisma.product.count({ where })
+    ]);
+
+    return {
+      products: products.map((prod) => ({
+        ...prod,
+        price: Number(prod.priceInr),
+        priceInr: Number(prod.priceInr),
+        title: prod.name
+      })),
+      pagination: {
+        page: p,
+        limit: l,
+        totalCount,
+        totalPages: Math.ceil(totalCount / l) || 1
+      }
+    };
+  }
 
   const [products, totalCount] = await Promise.all([
     prisma.product.findMany({
@@ -250,7 +290,18 @@ export async function updateAdminProduct(productId, data) {
   if (validated.compatibilityNotes !== undefined) updateData.compatibilityNotes = validated.compatibilityNotes;
   if (validated.stockQuantity !== undefined) updateData.stockQuantity = validated.stockQuantity;
   if (validated.isAvailable !== undefined) updateData.isAvailable = validated.isAvailable;
-  if (validated.imageUrl !== undefined) updateData.imageUrl = validated.imageUrl;
+  if (validated.images !== undefined) {
+    const resolvedImages = resolveIncomingProductImages(validated.images, product.imageUrl, productId);
+    updateData.imageUrl = serializeProductImages(resolvedImages, product.imageUrl);
+  } else if (validated.imageUrl !== undefined) {
+    const proxy = parseProductImageProxyUrl(validated.imageUrl);
+    if (proxy && proxy.productId === String(productId)) {
+      const existingImages = parseProductImages(product.imageUrl);
+      updateData.imageUrl = existingImages[proxy.index] || product.imageUrl;
+    } else {
+      updateData.imageUrl = validated.imageUrl;
+    }
+  }
   if (validated.rating !== undefined) updateData.rating = validated.rating;
 
   const updated = await prisma.product.update({
@@ -285,6 +336,16 @@ export async function deleteAdminProduct(productId) {
   }
 
   if (product._count.orderItems > 0) {
+    if (product.isAvailable === false) {
+      return {
+        deleted: false,
+        deactivated: false,
+        alreadyDeactivated: true,
+        message: `Product is already deactivated because ${product._count.orderItems} historical order item records depend on it.`,
+        product: formatAdminProduct(product)
+      };
+    }
+
     // Soft-deactivate to protect historical orders and relational integrity
     const deactivated = await prisma.product.update({
       where: { id: productId },

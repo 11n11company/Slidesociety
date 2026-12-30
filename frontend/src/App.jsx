@@ -50,15 +50,20 @@ export default function App() {
   }, []);
 
   // Hydrate catalog from database on mount & listen for real-time admin product updates
+  // Skipped while in /admin mode to avoid redundant storefront fetches and auth checks.
   useEffect(() => {
+    if (adminMode) return;
+
+    let cancelled = false;
+
     // Initial catalog hydration from database
     productApi
       .getProducts({ limit: 100 })
       .then(() => {
+        if (cancelled) return;
         // Prune any invalid/discontinued product IDs from restored guest cart
         setCart((prev) => sanitizeCartMap(prev, (id) => Boolean(byId(id))));
         setCatalogVersion((v) => v + 1);
-        window.dispatchEvent(new CustomEvent('slidesociety:products-updated'));
       })
       .catch((err) => console.warn('Catalog hydration notice:', err?.message));
 
@@ -70,6 +75,7 @@ export default function App() {
       productApi
         .getProducts({ limit: 100 })
         .then(() => {
+          if (cancelled) return;
           setCart((prev) => sanitizeCartMap(prev, (id) => Boolean(byId(id))));
         })
         .catch(() => {});
@@ -82,28 +88,31 @@ export default function App() {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
         authApi.getMe().then((user) => {
-          setCurrentUser(user || null);
+          if (!cancelled) setCurrentUser(user || null);
         }).catch(() => {});
       }
     };
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      cancelled = true;
       window.removeEventListener('slidesociety:products-updated', handleCatalogUpdate);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       stopRealtime();
     };
-  }, []);
+  }, [adminMode]);
 
   // Persist unauthenticated guest cart in localStorage
   useEffect(() => {
+    if (adminMode) return;
     if (!currentUser) {
       saveGuestCart(cart);
     }
-  }, [cart, currentUser]);
+  }, [cart, currentUser, adminMode]);
 
   // Check existing session on mount & sync cart + wishlist
   useEffect(() => {
+    if (adminMode) return;
     authApi.getMe().then(async (user) => {
       if (user) {
         setCurrentUser(user);
@@ -140,7 +149,7 @@ export default function App() {
           .catch((err) => console.warn('Wishlist initial sync error:', err));
       }
     });
-  }, []);
+  }, [adminMode]);
 
   // Show Toast notification helper
   const showToast = (msg) => {

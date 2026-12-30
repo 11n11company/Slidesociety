@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getProducts, getProduct } from '../controllers/product.controller.js';
+import { getProducts, getProduct, getProductImage } from '../controllers/product.controller.js';
 import {
   getProductReviews,
   checkEligibility,
@@ -18,6 +18,7 @@ router.get('/:productId/reviews/eligibility', authenticateCustomer, checkEligibi
 router.get('/:productId/reviews', optionalCustomer, getProductReviews);
 router.post('/:productId/reviews', authenticateCustomer, reviewRateLimiter, createReview);
 
+router.get('/:id/image/:index', getProductImage);
 router.get('/:id', getProduct);
 
 export default router;

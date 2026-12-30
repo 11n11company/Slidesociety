@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Users,
   Search,
@@ -16,7 +16,7 @@ import {
 import { adminApi } from '../services/adminApi';
 import { fmt } from '../data/products';
 
-export default function AdminCustomers({ currentUser }) {
+export default function AdminCustomers({ currentUser, isActive = true }) {
   const [customers, setCustomers] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 15, totalCount: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
@@ -31,6 +31,15 @@ export default function AdminCustomers({ currentUser }) {
   const [customerLoading, setCustomerLoading] = useState(false);
   const [customerError, setCustomerError] = useState('');
 
+  const isActiveRef = useRef(isActive);
+  const dirtyRef = useRef(false);
+  const queryRef = useRef({ page: 1, search: '' });
+
+  queryRef.current = {
+    page: pagination.page || 1,
+    search
+  };
+
   const loadCustomers = async (page = 1) => {
     setLoading(true);
     setError('');
@@ -38,7 +47,7 @@ export default function AdminCustomers({ currentUser }) {
       const res = await adminApi.getCustomers({
         page,
         limit: 15,
-        search
+        search: queryRef.current.search
       });
       setCustomers(res?.data?.customers || []);
       setPagination(res?.data?.pagination || { page: 1, limit: 15, totalCount: 0, totalPages: 1 });
@@ -50,8 +59,22 @@ export default function AdminCustomers({ currentUser }) {
   };
 
   useEffect(() => {
+    isActiveRef.current = isActive;
+    if (isActive && dirtyRef.current) {
+      dirtyRef.current = false;
+      loadCustomers(queryRef.current.page);
+    }
+  }, [isActive]);
+
+  useEffect(() => {
     loadCustomers(1);
-    const handleLive = () => loadCustomers(pagination.page || 1);
+    const handleLive = () => {
+      if (!isActiveRef.current) {
+        dirtyRef.current = true;
+        return;
+      }
+      loadCustomers(queryRef.current.page);
+    };
     window.addEventListener('slidesociety:customers-updated', handleLive);
     window.addEventListener('slidesociety:orders-updated', handleLive);
     return () => {

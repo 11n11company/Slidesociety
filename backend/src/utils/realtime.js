@@ -142,19 +142,21 @@ export function realtimeMutationMiddleware(req, res, next) {
 
   res.on('finish', () => {
     if (res.statusCode < 200 || res.statusCode >= 300) return;
+    if (res.locals && res.locals.skipRealtimeBroadcast) return;
     const url = req.originalUrl || '';
 
     if (url.startsWith('/api/v1/admin/products') || url.startsWith('/api/v1/admin/inventory')) {
       broadcastRealtime('products:updated', { path: url });
-    } else if (
-      url.startsWith('/api/v1/orders') ||
-      url.startsWith('/api/v1/payments') ||
-      url.startsWith('/api/v1/admin/orders') ||
-      url.startsWith('/api/v1/admin/shipments')
-    ) {
+    } else if (url.startsWith('/api/v1/orders') || url.startsWith('/api/v1/payments')) {
       broadcastRealtime('orders:updated', { path: url });
       broadcastRealtime('products:updated', { path: url });
-      broadcastRealtime('customers:updated', { path: url });
+    } else if (url.startsWith('/api/v1/admin/orders')) {
+      broadcastRealtime('orders:updated', { path: url });
+      if (url.includes('/status') || url.includes('/fare-and-items') || url.includes('/payment')) {
+        broadcastRealtime('products:updated', { path: url });
+      }
+    } else if (url.startsWith('/api/v1/admin/shipments')) {
+      broadcastRealtime('orders:updated', { path: url });
     } else if (url.startsWith('/api/v1/reviews') || url.startsWith('/api/v1/admin/reviews') || /^\/api\/v1\/products\/[^/]+\/reviews/.test(url)) {
       broadcastRealtime('reviews:updated', { path: url });
     } else if (url.startsWith('/api/v1/auth') || url.startsWith('/api/v1/admin/customers')) {

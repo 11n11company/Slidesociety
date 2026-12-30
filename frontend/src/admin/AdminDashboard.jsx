@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   DollarSign,
   ShoppingBag,
@@ -13,27 +13,43 @@ import { adminApi } from '../services/adminApi';
 import { fmt } from '../data/products';
 import StatusBadge from './StatusBadge';
 
-export default function AdminDashboard({ onNavigate, onViewOrder }) {
+export default function AdminDashboard({ onNavigate, onViewOrder, isActive = true }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [overview, setOverview] = useState(null);
+  const isActiveRef = useRef(isActive);
+  const dirtyRef = useRef(false);
 
-  const loadData = async () => {
-    setLoading(true);
+  useEffect(() => {
+    isActiveRef.current = isActive;
+    if (isActive && dirtyRef.current) {
+      dirtyRef.current = false;
+      loadData({ silent: true });
+    }
+  }, [isActive]);
+
+  const loadData = async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const res = await adminApi.getOverview();
       setOverview(res?.data);
     } catch (err) {
-      setError(err.message || 'Failed to load dashboard metrics.');
+      if (!silent) setError(err.message || 'Failed to load dashboard metrics.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
     loadData();
-    const handleLiveUpdate = () => loadData();
+    const handleLiveUpdate = () => {
+      if (!isActiveRef.current) {
+        dirtyRef.current = true;
+        return;
+      }
+      loadData({ silent: true });
+    };
     window.addEventListener('slidesociety:orders-updated', handleLiveUpdate);
     window.addEventListener('slidesociety:products-updated', handleLiveUpdate);
     return () => {

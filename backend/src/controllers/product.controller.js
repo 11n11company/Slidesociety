@@ -1,4 +1,10 @@
-import { getAllProducts, getProductById, getAllCategories } from '../services/product.service.js';
+import crypto from 'node:crypto';
+import {
+  getAllProducts,
+  getProductById,
+  getAllCategories,
+  getProductImagePayload
+} from '../services/product.service.js';
 import { ApiResponse } from '../utils/apiResponse.js';
 
 export async function getProducts(req, res, next) {
@@ -82,6 +88,43 @@ export async function getProduct(req, res, next) {
       return ApiResponse.error(res, `Product with ID "${id}" was not found`, 404);
     }
     return ApiResponse.success(res, product, 'Product details retrieved successfully');
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getProductImage(req, res, next) {
+  try {
+    const { id, index } = req.params;
+    const imgIndex = parseInt(index, 10);
+    if (!Number.isInteger(imgIndex) || imgIndex < 0 || imgIndex > 20) {
+      return ApiResponse.error(res, 'Invalid image index', 400);
+    }
+
+    const payload = await getProductImagePayload(id, imgIndex);
+    if (!payload) {
+      return ApiResponse.error(res, 'Product image not found', 404);
+    }
+
+    if (payload.redirectUrl) {
+      res.set('Cache-Control', 'public, max-age=3600');
+      return res.redirect(302, payload.redirectUrl);
+    }
+
+    const etag = `"${crypto.createHash('sha1').update(payload.buffer).digest('base64url').slice(0, 16)}"`;
+    res.set('Content-Type', payload.mimeType);
+    res.set('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.set('ETag', etag);
+    res.set(
+      'Cache-Control',
+      req.query.v ? 'public, max-age=31536000, immutable' : 'public, max-age=3600'
+    );
+
+    if (req.headers['if-none-match'] === etag) {
+      return res.status(304).end();
+    }
+
+    return res.status(200).send(payload.buffer);
   } catch (error) {
     next(error);
   }

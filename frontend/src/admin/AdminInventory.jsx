@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Layers,
   Search,
@@ -16,7 +16,7 @@ import { adminApi } from '../services/adminApi';
 import { fmt } from '../data/products';
 import StatusBadge from './StatusBadge';
 
-export default function AdminInventory({ currentUser }) {
+export default function AdminInventory({ currentUser, isActive = true }) {
   const [inventory, setInventory] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 20, totalCount: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
@@ -41,6 +41,15 @@ export default function AdminInventory({ currentUser }) {
   const [adjustError, setAdjustError] = useState('');
 
   const isSupport = false;
+  const isActiveRef = useRef(isActive);
+  const dirtyRef = useRef(false);
+  const queryRef = useRef({ page: 1, statusFilter: 'ALL', search: '' });
+
+  queryRef.current = {
+    page: pagination.page || 1,
+    statusFilter,
+    search
+  };
 
   const loadInventory = async (page = 1) => {
     setLoading(true);
@@ -49,8 +58,8 @@ export default function AdminInventory({ currentUser }) {
       const res = await adminApi.getInventory({
         page,
         limit: 20,
-        status: statusFilter,
-        search
+        status: queryRef.current.statusFilter,
+        search: queryRef.current.search
       });
       setInventory(res?.data?.inventory || []);
       setPagination(res?.data?.pagination || { page: 1, limit: 20, totalCount: 0, totalPages: 1 });
@@ -62,8 +71,28 @@ export default function AdminInventory({ currentUser }) {
   };
 
   useEffect(() => {
+    isActiveRef.current = isActive;
+    if (isActive && dirtyRef.current) {
+      dirtyRef.current = false;
+      loadInventory(queryRef.current.page);
+    }
+  }, [isActive]);
+
+  useEffect(() => {
     loadInventory(1);
   }, [statusFilter]);
+
+  useEffect(() => {
+    const handleLive = () => {
+      if (!isActiveRef.current) {
+        dirtyRef.current = true;
+        return;
+      }
+      loadInventory(queryRef.current.page);
+    };
+    window.addEventListener('slidesociety:products-updated', handleLive);
+    return () => window.removeEventListener('slidesociety:products-updated', handleLive);
+  }, []);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();

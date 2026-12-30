@@ -13,7 +13,8 @@ const PRODUCT_SELECT = {
   rating: true,
   isAvailable: true,
   stockQuantity: true,
-  imageUrl: true
+  imageUrl: true,
+  updatedAt: true
 };
 
 /**
@@ -38,7 +39,7 @@ export async function getUserWishlist(userId) {
 
   return items.map((item) => ({
     ...item,
-    product: attachProductImages(item.product)
+    product: attachProductImages(item.product, { externalizeDataUris: true })
   }));
 }
 

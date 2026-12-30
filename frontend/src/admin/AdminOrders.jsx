@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Search,
   Filter,
@@ -72,7 +72,7 @@ const getShipmentStatusBadge = (status) => {
   }
 };
 
-export default function AdminOrders({ currentUser, initialOrderId = null }) {
+export default function AdminOrders({ currentUser, initialOrderId = null, isActive = true }) {
   const [orders, setOrders] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, limit: 15, totalCount: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
@@ -150,12 +150,30 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
   const [sendingInvoiceEmail, setSendingInvoiceEmail] = useState(false);
   const [invoiceActionMsg, setInvoiceActionMsg] = useState('');
 
-  // Load catalog products on mount
+  // Load minimal catalog products on mount for add-item dropdown (no image blobs)
   useEffect(() => {
-    adminApi.getProducts({ limit: 100 })
+    adminApi.getProducts({ limit: 100, lite: true })
       .then(res => setCatalogProducts(res?.data?.products || []))
       .catch(() => {});
   }, []);
+
+  const isActiveRef = useRef(isActive);
+  const dirtyRef = useRef(false);
+  const ordersQueryRef = useRef({ page: 1, statusFilter: 'ALL', search: '' });
+
+  ordersQueryRef.current = {
+    page: pagination.page || 1,
+    statusFilter,
+    search
+  };
+
+  useEffect(() => {
+    isActiveRef.current = isActive;
+    if (isActive && dirtyRef.current) {
+      dirtyRef.current = false;
+      loadOrders(ordersQueryRef.current.page);
+    }
+  }, [isActive]);
 
   const loadOrders = async (page = 1) => {
     setLoading(true);
@@ -164,8 +182,8 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
       const res = await adminApi.getOrders({
         page,
         limit: 15,
-        status: statusFilter,
-        search
+        status: ordersQueryRef.current.statusFilter,
+        search: ordersQueryRef.current.search
       });
       setOrders(res?.data?.orders || []);
       setPagination(res?.data?.pagination || { page: 1, limit: 15, totalCount: 0, totalPages: 1 });
@@ -177,10 +195,16 @@ export default function AdminOrders({ currentUser, initialOrderId = null }) {
   };
 
   useEffect(() => {
-    const handleLiveOrders = () => loadOrders(pagination.page || 1);
+    const handleLiveOrders = () => {
+      if (!isActiveRef.current) {
+        dirtyRef.current = true;
+        return;
+      }
+      loadOrders(ordersQueryRef.current.page);
+    };
     window.addEventListener('slidesociety:orders-updated', handleLiveOrders);
     return () => window.removeEventListener('slidesociety:orders-updated', handleLiveOrders);
-  }, [pagination.page, statusFilter, search]);
+  }, []);
 
   useEffect(() => {
     loadOrders(1);

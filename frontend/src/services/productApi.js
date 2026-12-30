@@ -5,7 +5,7 @@ import {
   updateSingleLiveProduct,
   byId
 } from '../data/products';
-import { API_BASE_URL } from './apiConfig';
+import { API_BASE_URL, resolveApiMediaUrl } from './apiConfig';
 
 const API_BASE = `${API_BASE_URL}/api/v1`;
 
@@ -17,6 +17,11 @@ export function normalizeProduct(p) {
   const priceNum = typeof p.priceInr === 'number' 
     ? p.priceInr 
     : (typeof p.price === 'number' ? p.price : parseFloat(p.priceInr || p.price || 0));
+
+  const resolvedImages = Array.isArray(p.images)
+    ? p.images.map(resolveApiMediaUrl)
+    : undefined;
+  const resolvedPrimary = resolveApiMediaUrl(p.imageUrl || p.image || '/hero-backdrop-hd.jpg');
 
   return {
     ...p,
@@ -35,8 +40,9 @@ export function normalizeProduct(p) {
     rating: typeof p.rating === 'number' ? p.rating : 5.0,
     available: p.isAvailable !== undefined ? Boolean(p.isAvailable) : (p.available !== undefined ? Boolean(p.available) : true),
     isAvailable: p.isAvailable !== undefined ? Boolean(p.isAvailable) : (p.available !== undefined ? Boolean(p.available) : true),
-    image: p.imageUrl || p.image || '/hero-backdrop-hd.jpg',
-    imageUrl: p.imageUrl || p.image || '/hero-backdrop-hd.jpg'
+    image: resolvedPrimary,
+    imageUrl: resolvedPrimary,
+    ...(resolvedImages ? { images: resolvedImages } : {})
   };
 }
 

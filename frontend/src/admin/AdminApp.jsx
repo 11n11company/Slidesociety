@@ -169,6 +169,7 @@ export default function AdminApp({ onExitAdmin }) {
           <AdminDashboard
             onNavigate={navigate}
             onViewOrder={handleViewOrder}
+            isActive={currentRoute === '/admin/dashboard'}
           />
         </div>
       )}
@@ -178,6 +179,7 @@ export default function AdminApp({ onExitAdmin }) {
           <AdminOrders
             currentUser={currentUser}
             initialOrderId={selectedOrderId}
+            isActive={currentRoute === '/admin/orders'}
           />
         </div>
       )}
@@ -186,6 +188,7 @@ export default function AdminApp({ onExitAdmin }) {
         <div className={currentRoute === '/admin/products' ? 'block' : 'hidden'}>
           <AdminProducts
             currentUser={currentUser}
+            isActive={currentRoute === '/admin/products'}
           />
         </div>
       )}
@@ -194,6 +197,7 @@ export default function AdminApp({ onExitAdmin }) {
         <div className={currentRoute === '/admin/inventory' ? 'block' : 'hidden'}>
           <AdminInventory
             currentUser={currentUser}
+            isActive={currentRoute === '/admin/inventory'}
           />
         </div>
       )}
@@ -202,6 +206,7 @@ export default function AdminApp({ onExitAdmin }) {
         <div className={currentRoute === '/admin/customers' ? 'block' : 'hidden'}>
           <AdminCustomers
             currentUser={currentUser}
+            isActive={currentRoute === '/admin/customers'}
           />
         </div>
       )}
