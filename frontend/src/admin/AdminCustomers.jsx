@@ -40,8 +40,8 @@ export default function AdminCustomers({ currentUser, isActive = true }) {
     search
   };
 
-  const loadCustomers = async (page = 1) => {
-    setLoading(true);
+  const loadCustomers = async (page = 1, { silent = false } = {}) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const res = await adminApi.getCustomers({
@@ -52,9 +52,9 @@ export default function AdminCustomers({ currentUser, isActive = true }) {
       setCustomers(res?.data?.customers || []);
       setPagination(res?.data?.pagination || { page: 1, limit: 15, totalCount: 0, totalPages: 1 });
     } catch (err) {
-      setError(err.message || 'Failed to load customers.');
+      if (!silent) setError(err.message || 'Failed to load customers.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -62,7 +62,7 @@ export default function AdminCustomers({ currentUser, isActive = true }) {
     isActiveRef.current = isActive;
     if (isActive && dirtyRef.current) {
       dirtyRef.current = false;
-      loadCustomers(queryRef.current.page);
+      loadCustomers(queryRef.current.page, { silent: true });
     }
   }, [isActive]);
 
@@ -73,7 +73,7 @@ export default function AdminCustomers({ currentUser, isActive = true }) {
         dirtyRef.current = true;
         return;
       }
-      loadCustomers(queryRef.current.page);
+      loadCustomers(queryRef.current.page, { silent: true });
     };
     window.addEventListener('slidesociety:customers-updated', handleLive);
     window.addEventListener('slidesociety:orders-updated', handleLive);

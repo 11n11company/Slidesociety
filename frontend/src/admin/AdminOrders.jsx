@@ -171,12 +171,12 @@ export default function AdminOrders({ currentUser, initialOrderId = null, isActi
     isActiveRef.current = isActive;
     if (isActive && dirtyRef.current) {
       dirtyRef.current = false;
-      loadOrders(ordersQueryRef.current.page);
+      loadOrders(ordersQueryRef.current.page, { silent: true });
     }
   }, [isActive]);
 
-  const loadOrders = async (page = 1) => {
-    setLoading(true);
+  const loadOrders = async (page = 1, { silent = false } = {}) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const res = await adminApi.getOrders({
@@ -188,9 +188,9 @@ export default function AdminOrders({ currentUser, initialOrderId = null, isActi
       setOrders(res?.data?.orders || []);
       setPagination(res?.data?.pagination || { page: 1, limit: 15, totalCount: 0, totalPages: 1 });
     } catch (err) {
-      setError(err.message || 'Failed to load orders.');
+      if (!silent) setError(err.message || 'Failed to load orders.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -200,7 +200,7 @@ export default function AdminOrders({ currentUser, initialOrderId = null, isActi
         dirtyRef.current = true;
         return;
       }
-      loadOrders(ordersQueryRef.current.page);
+      loadOrders(ordersQueryRef.current.page, { silent: true });
     };
     window.addEventListener('slidesociety:orders-updated', handleLiveOrders);
     return () => window.removeEventListener('slidesociety:orders-updated', handleLiveOrders);

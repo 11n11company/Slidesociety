@@ -51,8 +51,8 @@ export default function AdminInventory({ currentUser, isActive = true }) {
     search
   };
 
-  const loadInventory = async (page = 1) => {
-    setLoading(true);
+  const loadInventory = async (page = 1, { silent = false } = {}) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const res = await adminApi.getInventory({
@@ -64,9 +64,9 @@ export default function AdminInventory({ currentUser, isActive = true }) {
       setInventory(res?.data?.inventory || []);
       setPagination(res?.data?.pagination || { page: 1, limit: 20, totalCount: 0, totalPages: 1 });
     } catch (err) {
-      setError(err.message || 'Failed to load inventory stock.');
+      if (!silent) setError(err.message || 'Failed to load inventory stock.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -74,7 +74,7 @@ export default function AdminInventory({ currentUser, isActive = true }) {
     isActiveRef.current = isActive;
     if (isActive && dirtyRef.current) {
       dirtyRef.current = false;
-      loadInventory(queryRef.current.page);
+      loadInventory(queryRef.current.page, { silent: true });
     }
   }, [isActive]);
 
@@ -88,7 +88,7 @@ export default function AdminInventory({ currentUser, isActive = true }) {
         dirtyRef.current = true;
         return;
       }
-      loadInventory(queryRef.current.page);
+      loadInventory(queryRef.current.page, { silent: true });
     };
     window.addEventListener('slidesociety:products-updated', handleLive);
     return () => window.removeEventListener('slidesociety:products-updated', handleLive);

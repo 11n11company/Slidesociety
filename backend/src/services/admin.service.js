@@ -1,10 +1,22 @@
 import { prisma } from '../config/db.js';
 import { logger } from '../utils/logger.js';
 
+const OVERVIEW_CACHE_TTL_MS = 15 * 1000;
+let overviewCache = null;
+
+export function invalidateDashboardOverviewCache() {
+  overviewCache = null;
+}
+
 /**
  * Returns comprehensive database-driven analytics for the Admin Dashboard.
  */
 export async function getDashboardOverview() {
+  const useCache = process.env.NODE_ENV !== 'test';
+  if (useCache && overviewCache && overviewCache.expiresAt > Date.now()) {
+    return overviewCache.data;
+  }
+
   const now = new Date();
 
   // Date Boundaries
@@ -144,7 +156,7 @@ export async function getDashboardOverview() {
     paymentMethod: ord.payments[0]?.method || null
   }));
 
-  return {
+  const overviewResult = {
     sales: {
       totalRevenue,
       today: revenueToday,
@@ -174,6 +186,15 @@ export async function getDashboardOverview() {
     },
     recentOrders
   };
+
+  if (useCache) {
+    overviewCache = {
+      data: overviewResult,
+      expiresAt: Date.now() + OVERVIEW_CACHE_TTL_MS
+    };
+  }
+
+  return overviewResult;
 }
 
 /**

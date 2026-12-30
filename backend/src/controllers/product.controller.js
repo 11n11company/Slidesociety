@@ -74,6 +74,7 @@ export async function getProducts(req, res, next) {
       responsePayload.pagination = result.pagination;
     }
 
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
     return ApiResponse.success(res, responsePayload, 'Product catalogue retrieved successfully');
   } catch (error) {
     next(error);
@@ -87,6 +88,7 @@ export async function getProduct(req, res, next) {
     if (!product) {
       return ApiResponse.error(res, `Product with ID "${id}" was not found`, 404);
     }
+    res.set('Cache-Control', 'public, max-age=30, stale-while-revalidate=120');
     return ApiResponse.success(res, product, 'Product details retrieved successfully');
   } catch (error) {
     next(error);

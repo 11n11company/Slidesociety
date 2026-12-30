@@ -8,6 +8,7 @@ import {
   getUserProfile
 } from '../services/auth.service.js';
 import { env } from '../config/env.js';
+import { invalidateAuthUserCache } from '../middleware/auth.middleware.js';
 import { logger } from '../utils/logger.js';
 
 // Secure cookie configuration (sameSite: 'none' + secure in production for Vercel <-> Railway cross-origin auth)
@@ -127,6 +128,9 @@ export async function googleLogin(req, res, next) {
  * POST /api/v1/auth/logout
  */
 export async function logout(req, res) {
+  if (req.user?.id) {
+    invalidateAuthUserCache(req.user.id);
+  }
   res.clearCookie(SESSION_COOKIE_NAME, {
     httpOnly: true,
     secure: isProd,

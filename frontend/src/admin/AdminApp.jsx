@@ -24,6 +24,38 @@ const PAGE_TITLES = {
   '/admin/reviews': 'Customer Reviews Moderation'
 };
 
+const ADMIN_PROFILE_CACHE_KEY = 'slidesociety_admin_profile';
+
+function loadCachedAdminProfile() {
+  try {
+    const raw = sessionStorage.getItem(ADMIN_PROFILE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && parsed.role === 'ADMIN' && parsed.email) {
+      return parsed;
+    }
+  } catch {}
+  return null;
+}
+
+function saveCachedAdminProfile(user) {
+  try {
+    if (user && user.role === 'ADMIN') {
+      sessionStorage.setItem(
+        ADMIN_PROFILE_CACHE_KEY,
+        JSON.stringify({
+          id: user.id,
+          email: user.email,
+          fullName: user.fullName,
+          role: user.role
+        })
+      );
+    } else {
+      sessionStorage.removeItem(ADMIN_PROFILE_CACHE_KEY);
+    }
+  } catch {}
+}
+
 export default function AdminApp({ onExitAdmin }) {
   const [currentRoute, setCurrentRoute] = useState(() => {
     const path = window.location.pathname;
@@ -33,8 +65,8 @@ export default function AdminApp({ onExitAdmin }) {
     return '/admin/dashboard';
   });
 
-  const [currentUser, setCurrentUser] = useState(null);
-  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [currentUser, setCurrentUser] = useState(() => loadCachedAdminProfile());
+  const [checkingAuth, setCheckingAuth] = useState(() => !loadCachedAdminProfile());
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [visitedRoutes, setVisitedRoutes] = useState(() => new Set([currentRoute]));
 
@@ -82,24 +114,28 @@ export default function AdminApp({ onExitAdmin }) {
     };
   }, [onExitAdmin]);
 
-  // Check existing session on load
+  // Check existing session on load (renders cached shell instantly, revalidates in background)
   const verifySession = async () => {
-    setCheckingAuth(true);
+    const hasCached = Boolean(loadCachedAdminProfile());
+    if (!hasCached) setCheckingAuth(true);
     try {
       const user = await authApi.getMe();
       if (user && user.role === 'ADMIN') {
         setCurrentUser(user);
+        saveCachedAdminProfile(user);
         if (currentRoute === '/admin/login') {
           navigate('/admin/dashboard');
         }
       } else {
         setCurrentUser(null);
+        saveCachedAdminProfile(null);
         if (currentRoute !== '/admin/login') {
           navigate('/admin/login');
         }
       }
     } catch (err) {
       setCurrentUser(null);
+      saveCachedAdminProfile(null);
       if (currentRoute !== '/admin/login') {
         navigate('/admin/login');
       }
@@ -114,6 +150,7 @@ export default function AdminApp({ onExitAdmin }) {
 
   const handleLoginSuccess = (user) => {
     setCurrentUser(user);
+    saveCachedAdminProfile(user);
     navigate('/admin/dashboard');
   };
 
@@ -124,6 +161,7 @@ export default function AdminApp({ onExitAdmin }) {
       // Ignored
     }
     setCurrentUser(null);
+    saveCachedAdminProfile(null);
     navigate('/admin/login');
   };
 

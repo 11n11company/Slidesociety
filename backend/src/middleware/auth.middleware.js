@@ -9,6 +9,57 @@ const CLEAR_COOKIE_OPTIONS = {
   sameSite: env.NODE_ENV === 'production' ? 'none' : 'lax'
 };
 
+const USER_CACHE_TTL_MS = 30 * 1000;
+const USER_CACHE_MAX_SIZE = 500;
+const authUserCache = new Map();
+
+export function invalidateAuthUserCache(userId = null) {
+  if (!userId) {
+    authUserCache.clear();
+    return;
+  }
+  authUserCache.delete(String(userId));
+}
+
+async function resolveSessionUser(userId) {
+  const useCache = process.env.NODE_ENV !== 'test';
+  const key = String(userId);
+  if (useCache) {
+    const cached = authUserCache.get(key);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.user;
+    }
+    if (cached) authUserCache.delete(key);
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true,
+      fullName: true,
+      role: true,
+      isVerified: true,
+      phone: true,
+      createdAt: true,
+      updatedAt: true
+    }
+  });
+
+  if (useCache && user) {
+    if (authUserCache.size >= USER_CACHE_MAX_SIZE) {
+      const oldestKey = authUserCache.keys().next().value;
+      if (oldestKey !== undefined) authUserCache.delete(oldestKey);
+    }
+    authUserCache.set(key, {
+      user,
+      expiresAt: Date.now() + USER_CACHE_TTL_MS
+    });
+  }
+
+  return user;
+}
+
 /**
  * Authenticates requests via HTTP-only cookie or Authorization Bearer header
  */
@@ -48,20 +99,8 @@ export async function authenticateCustomer(req, res, next) {
       });
     }
 
-    // Verify user exists in database
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-      select: {
-        id: true,
-        email: true,
-        fullName: true,
-        role: true,
-        isVerified: true,
-        phone: true,
-        createdAt: true,
-        updatedAt: true
-      }
-    });
+    // Verify user exists in database (cached briefly in non-test environments)
+    const user = await resolveSessionUser(decoded.id);
 
     if (!user) {
       res.clearCookie('slidesociety_session', CLEAR_COOKIE_OPTIONS);
@@ -113,19 +152,7 @@ export async function optionalAuthenticateCustomer(req, res, next) {
       return next();
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-      select: {
-        id: true,
-        email: true,
-        fullName: true,
-        role: true,
-        isVerified: true,
-        phone: true,
-        createdAt: true,
-        updatedAt: true
-      }
-    });
+    const user = await resolveSessionUser(decoded.id);
 
     req.user = user || null;
     next();
@@ -182,16 +209,7 @@ export async function optionalCustomer(req, res, next) {
     if (token) {
       const decoded = verifySessionToken(token);
       if (decoded && decoded.id) {
-        const user = await prisma.user.findUnique({
-          where: { id: decoded.id },
-          select: {
-            id: true,
-            email: true,
-            fullName: true,
-            role: true,
-            isVerified: true
-          }
-        });
+        const user = await resolveSessionUser(decoded.id);
         if (user) req.user = user;
       }
     }

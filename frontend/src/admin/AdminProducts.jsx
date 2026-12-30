@@ -166,7 +166,7 @@ export default function AdminProducts({ currentUser, isActive = true }) {
     setShowModal(true);
   };
 
-  // Compress uploaded photo cleanly (max 1200px, WebP/JPEG) so multi-photo saves stay fast and under proxy limits
+  // Compress uploaded photo cleanly (max 1000px, WebP q=0.80 with JPEG fallback) so uploads stay ~100-250 KB
   const compressImageToDataUrl = (file) =>
     new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -181,7 +181,7 @@ export default function AdminProducts({ currentUser, isActive = true }) {
         const img = new window.Image();
         img.onerror = () => resolve(rawDataUrl);
         img.onload = () => {
-          const maxDim = 1200;
+          const maxDim = 1000;
           let { naturalWidth: w, naturalHeight: h } = img;
           if (w > maxDim || h > maxDim) {
             const scale = maxDim / Math.max(w, h);
@@ -196,11 +196,11 @@ export default function AdminProducts({ currentUser, isActive = true }) {
           if (!ctx) return resolve(rawDataUrl);
           ctx.drawImage(img, 0, 0, w, h);
 
-          // Keep transparency for PNG if small, otherwise WebP/JPEG
-          const compressed =
-            file.type === 'image/png'
-              ? canvas.toDataURL('image/webp', 0.85)
-              : canvas.toDataURL('image/jpeg', 0.82);
+          // Prefer WebP (much smaller than PNG/JPEG), fall back to JPEG if browser lacks WebP encoder
+          let compressed = canvas.toDataURL('image/webp', 0.8);
+          if (!compressed || !compressed.startsWith('data:image/webp')) {
+            compressed = canvas.toDataURL('image/jpeg', 0.8);
+          }
 
           resolve(compressed && compressed.length < rawDataUrl.length ? compressed : rawDataUrl);
         };
