@@ -6,8 +6,13 @@ import {
   serializeProductImages,
   resolveIncomingProductImages,
   parseProductImages,
-  parseProductImageProxyUrl
+  parseProductImageProxyUrl,
+  isDataUri
 } from '../utils/productImages.js';
+import {
+  isR2Configured,
+  offloadProductImagesToR2
+} from './r2Storage.service.js';
 
 export const createProductSchema = z.object({
   id: z.string().trim().min(2, 'Slug ID must be at least 2 characters').regex(/^[a-z0-9-]+$/, 'Slug ID must be lowercase alphanumeric with hyphens'),
@@ -244,6 +249,15 @@ export async function createAdminProduct(data) {
     throw error;
   }
 
+  let finalImageUrl = validated.imageUrl;
+  if (isR2Configured()) {
+    const rawImages = parseProductImages(validated.images?.length ? validated.images : validated.imageUrl);
+    if (rawImages.some(isDataUri)) {
+      const uploadedImages = await offloadProductImagesToR2(rawImages, validated.id);
+      finalImageUrl = serializeProductImages(uploadedImages, validated.imageUrl);
+    }
+  }
+
   const product = await prisma.product.create({
     data: {
       id: validated.id,
@@ -255,7 +269,7 @@ export async function createAdminProduct(data) {
       compatibilityNotes: validated.compatibilityNotes || null,
       stockQuantity: validated.stockQuantity,
       isAvailable: validated.isAvailable,
-      imageUrl: validated.imageUrl,
+      imageUrl: finalImageUrl,
       rating: validated.rating
     }
   });
@@ -291,13 +305,19 @@ export async function updateAdminProduct(productId, data) {
   if (validated.stockQuantity !== undefined) updateData.stockQuantity = validated.stockQuantity;
   if (validated.isAvailable !== undefined) updateData.isAvailable = validated.isAvailable;
   if (validated.images !== undefined) {
-    const resolvedImages = resolveIncomingProductImages(validated.images, product.imageUrl, productId);
+    let resolvedImages = resolveIncomingProductImages(validated.images, product.imageUrl, productId);
+    if (isR2Configured() && resolvedImages.some(isDataUri)) {
+      resolvedImages = await offloadProductImagesToR2(resolvedImages, productId);
+    }
     updateData.imageUrl = serializeProductImages(resolvedImages, product.imageUrl);
   } else if (validated.imageUrl !== undefined) {
     const proxy = parseProductImageProxyUrl(validated.imageUrl);
     if (proxy && proxy.productId === String(productId)) {
       const existingImages = parseProductImages(product.imageUrl);
       updateData.imageUrl = existingImages[proxy.index] || product.imageUrl;
+    } else if (isR2Configured() && isDataUri(validated.imageUrl)) {
+      const [uploadedUrl] = await offloadProductImagesToR2([validated.imageUrl], productId);
+      updateData.imageUrl = uploadedUrl || validated.imageUrl;
     } else {
       updateData.imageUrl = validated.imageUrl;
     }
@@ -309,7 +329,7 @@ export async function updateAdminProduct(productId, data) {
     data: updateData
   });
 
-  logger.info(`Admin updated product [${productId}]: ${JSON.stringify(updateData)}`);
+  logger.info(`Admin updated product [${productId}] fields: ${Object.keys(updateData).join(', ')}`);
   return formatAdminProduct(updated);
 }
 

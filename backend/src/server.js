@@ -4,6 +4,8 @@ import { checkDatabaseConnection, prisma } from './config/db.js';
 import { logger } from './utils/logger.js';
 import { expireStaleReservations } from './services/inventoryReservation.service.js';
 import { attachWebSocketServer, broadcastRealtime } from './utils/realtime.js';
+import { isR2Configured } from './services/r2Storage.service.js';
+import { migrateInlineProductImagesToR2 } from './utils/migrateImagesToR2.js';
 
 async function startServer() {
   logger.info(`Starting Slidesociety Backend in [${env.NODE_ENV}] mode...`);
@@ -26,6 +28,22 @@ async function startServer() {
   });
 
   attachWebSocketServer(server);
+
+  // One-time background migration: move any remaining inline base64 images from PostgreSQL to Cloudflare R2
+  if (isR2Configured()) {
+    logger.info('Cloudflare R2 storage configured — checking for inline product images to migrate...');
+    setTimeout(() => {
+      migrateInlineProductImagesToR2()
+        .then((res) => {
+          if (res.productsMigrated > 0) {
+            broadcastRealtime('products:updated', { reason: 'r2_migration' });
+          }
+        })
+        .catch((err) => {
+          logger.error(`[R2 Migration] Background migration error: ${err.message}`);
+        });
+    }, 5000).unref();
+  }
 
   // Background Job: Expire Stale Stock Reservations
   const cleanupTimer = setInterval(async () => {

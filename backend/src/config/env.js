@@ -42,6 +42,13 @@ export const env = {
   // Private Invoice Storage Configuration
   INVOICE_STORAGE_DIR: process.env.INVOICE_STORAGE_DIR || path.resolve(__dirname, '../../storage/invoices'),
 
+  // Cloudflare R2 Object Storage (Product Images)
+  R2_ACCOUNT_ID: (process.env.R2_ACCOUNT_ID || '').trim() || null,
+  R2_ACCESS_KEY_ID: (process.env.R2_ACCESS_KEY_ID || '').trim() || null,
+  R2_SECRET_ACCESS_KEY: (process.env.R2_SECRET_ACCESS_KEY || '').trim() || null,
+  R2_BUCKET_NAME: (process.env.R2_BUCKET_NAME || '').trim() || null,
+  R2_PUBLIC_URL: (process.env.R2_PUBLIC_URL || '').trim().replace(/\/+$/, '') || null,
+
   // Razorpay Payment Gateway Configuration
   RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID || 'rzp_test_placeholder_key',
   RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET || 'rzp_test_placeholder_secret',
